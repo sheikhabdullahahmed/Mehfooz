@@ -172,3 +172,102 @@
     animation: none;
   }
 }
+
+/* Radar ki zindagi (components/RadarMotion.tsx, Search aur landing ka "It asks" card).
+   Sweep ghoomta hai, lehrein bahar jati hain, chhote cells rings par chakkar lagate hain, donors tairte hain. */
+@keyframes radar-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.radar-sweep {
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, transparent 0deg 270deg, color-mix(in srgb, var(--accent) 10%, transparent) 320deg, color-mix(in srgb, var(--accent) 38%, transparent) 360deg);
+  mask: radial-gradient(circle, #000 0 68%, transparent 70.5%);
+  animation: radar-turn 4.5s linear infinite;
+}
+
+@keyframes radar-wave {
+  from {
+    transform: scale(0.28);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.radar-wave {
+  border-radius: 9999px;
+  border: 1.5px solid var(--accent);
+  animation: radar-wave 4.2s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+
+.radar-orbit {
+  animation: radar-turn var(--orbit, 26s) linear infinite;
+}
+
+.radar-orbit.reverse {
+  animation-direction: reverse;
+}
+
+@keyframes donor-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes donor-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes donor-asked {
+  0%,
+  55% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 16px transparent;
+  }
+}
+
+.donor-dot {
+  animation:
+    donor-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards,
+    donor-float 3.4s ease-in-out 0.5s infinite,
+    donor-asked 2.8s ease-out infinite;
+}
+
+@keyframes donor-yes {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success-bright) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 22px transparent;
+  }
+}
+
+.donor-found {
+  animation:
+    donor-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards,
+    donor-yes 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-sweep,
+  .radar-wave,
+  .radar-orbit,
+  .donor-dot,
+  .donor-found {
+    animation: none;
+  }
+
+  .radar-wave {
+    opacity: 0;
+  }
+}

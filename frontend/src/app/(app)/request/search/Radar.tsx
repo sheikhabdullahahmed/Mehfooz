@@ -1,6 +1,7 @@
 import { Cell } from "@/components/Cell";
 import { UserIcon } from "@/components/icons";
 import { Initials } from "@/components/portal/Initials";
+import { RadarMotion } from "@/components/RadarMotion";
 
 // Center se rx/ry px door, angle par ek donor.
 type Spot = { rx: number; ry: number; angle: number; size: number };
@@ -92,23 +93,28 @@ export function Radar({ layout, asked, round, found }: RadarProps) {
       {l.rings.map((ring) => (
         <span key={ring.size} className={`absolute rounded-full border ${ring.color}`} style={centered(ring.size)} />
       ))}
+      <RadarMotion
+        size={l.rings[1].size}
+        orbits={[l.rings[l.rings.length - 1].size, l.rings[l.rings.length - 2].size]}
+        cell={layout === "web" ? 34 : 24}
+      />
       <span className="absolute animate-ping-soft rounded-full bg-accent opacity-[0.18]" style={centered(l.ping)} />
       <span className="absolute" style={{ margin: -l.cell / 2 }}>
         <span className="block animate-bob">
           <Cell kind={1} size={l.cell} />
         </span>
       </span>
-      {others.map((spot) => (
+      {others.map((spot, i) => (
         <span
           key={`${spot.rx}-${spot.angle}`}
-          className={`absolute box-border flex items-center justify-center rounded-full border-ink bg-panel text-on-ink-soft ${found ? "opacity-35" : ""}`}
-          style={at(spot, spot.size)}
+          className={`absolute box-border flex items-center justify-center rounded-full border-ink bg-panel text-on-ink-soft ${found ? "opacity-35" : "donor-dot"}`}
+          style={{ ...at(spot, spot.size), animationDelay: `${i * 0.12}s, ${0.5 + i * 0.45}s, ${i * 0.7}s` }}
         >
           <UserIcon size={Math.round(spot.size * 0.42)} />
         </span>
       ))}
       {found && (
-        <span className="absolute box-border rounded-full border-success-bright bg-ink" style={at(yes, l.foundSize)}>
+        <span className="donor-found absolute box-border rounded-full border-success-bright bg-ink" style={at(yes, l.foundSize)}>
           <Initials name={found} size={l.foundSize - l.border * 2} className="bg-white text-ink" />
         </span>
       )}

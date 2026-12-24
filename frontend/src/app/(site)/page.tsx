@@ -6,6 +6,7 @@ import { Cell } from "@/components/Cell";
 import { Brand } from "@/components/Header";
 import { ArrowUpRightIcon, CheckIcon, PhoneIcon, UserIcon } from "@/components/icons";
 import { client } from "@/config/client";
+import { RadarMotion } from "@/components/RadarMotion";
 import { GroupMatches } from "./GroupMatches";
 
 export const metadata: Metadata = {
@@ -158,11 +159,22 @@ function HowItWorks() {
           <div aria-hidden="true" className="relative h-[250px]">
             <span className="absolute top-1/2 left-1/2 -m-[180px] size-[360px] rounded-full border border-[#3A3A37]" />
             <span className="absolute top-1/2 left-1/2 -m-[110px] size-[220px] rounded-full border border-ring-1" />
-            <Cell kind={1} size={120} className="absolute top-1/2 left-1/2 -m-[60px]" />
-            <Person size={62} className="absolute top-[4%] left-[72%] border-[3px] border-ink bg-panel text-white" />
-            <Person size={56} className="absolute top-[16%] left-[12%] border-[3px] border-ink bg-panel text-white" />
-            <Person size={52} className="absolute top-[72%] left-[20%] border-[3px] border-ink bg-panel text-white" />
-            <Person size={56} className="absolute top-[62%] left-[78%] border-[3px] border-ink bg-panel text-white" />
+            <span className="absolute top-1/2 left-1/2">
+              <RadarMotion size={360} orbits={[220, 360]} cell={22} />
+            </span>
+            <span className="absolute top-1/2 left-1/2 -m-[60px] block animate-bob">
+              <Cell kind={1} size={120} />
+            </span>
+            {[
+              { size: 62, at: "top-[4%] left-[72%]" },
+              { size: 56, at: "top-[16%] left-[12%]" },
+              { size: 52, at: "top-[72%] left-[20%]" },
+              { size: 56, at: "top-[62%] left-[78%]" },
+            ].map((p, i) => (
+              <span key={p.at} className={`donor-dot absolute rounded-full ${p.at}`} style={{ animationDelay: `${i * 0.15}s, ${0.5 + i * 0.5}s, ${i * 0.7}s` }}>
+                <Person size={p.size} className="border-[3px] border-ink bg-panel text-white" />
+              </span>
+            ))}
           </div>
         </Step>
 
