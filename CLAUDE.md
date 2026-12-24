@@ -58,7 +58,7 @@ npm workspaces monorepo:
 - New staff get a one-time `/set-password#token` link to copy; no email is sent.
 - First super admin, or their password reset: `npm run admin:create -w backend`.
 - `npm test -w backend`: permission tests on a local PGlite and a fake Supabase Auth. Add a case for every new console route.
-- Frontend: `src/proxy.ts` only redirects when the cookie is missing; the backend enforces. `/api/*` is rewritten to :4000 in `next.config.ts`. Data via `useApi` / `api` in `src/lib/api.ts`. Portal components in `src/components/portal/`.
+- Frontend: `src/proxy.ts` only redirects when the cookie is missing; the backend enforces. `/api/*` is rewritten in `next.config.ts` to :4000 locally and to the Railway backend on Vercel (`BACKEND_URL` there). Data via `useApi` / `api` in `src/lib/api.ts`. Portal components in `src/components/portal/`.
 
 ## Requests engine (backend)
 - `src/services/engine.ts`: rounds (closest eligible donors, 5 → 10 → 15 km, sizes and waits from `alert_rules`), accept / drop / arrived / donated / cancel under a row lock, 3 second tick started in `index.ts`. Every status change goes through it.
