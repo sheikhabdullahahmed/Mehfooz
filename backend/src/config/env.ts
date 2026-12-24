@@ -1,0 +1,29 @@
+// Saari environment variables yahan se read hoti hain. Baaqi code process.env direct use na kare.
+
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing environment variable: ${name} (backend/.env check karein)`);
+  }
+  return value;
+}
+
+export const env = {
+  PORT: Number(process.env.PORT) || 4000,
+  FRONTEND_URL: process.env.FRONTEND_URL || "http://localhost:3000",
+  NODE_ENV: process.env.NODE_ENV || "development",
+  // Donor app kis blood bank ka hai. Khaali ho to sab se purana active blood bank.
+  // Baad mein ye domain se tay hoga (docs/PLAN.md).
+  DEFAULT_BANK_SLUG: process.env.DEFAULT_BANK_SLUG || "",
+
+  // Lazy getters: server in ke baghair bhi start ho jata hai, error tab aata hai jab inhein use kiya jaye.
+  get DATABASE_URL() {
+    return required("DATABASE_URL");
+  },
+  get SUPABASE_URL() {
+    return required("SUPABASE_URL");
+  },
+  get SUPABASE_SECRET_KEY() {
+    return required("SUPABASE_SECRET_KEY");
+  },
+};

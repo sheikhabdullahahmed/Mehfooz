@@ -6,16 +6,40 @@
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
     "build": "tsc",
-    "start": "node --env-file-if-exists=.env dist/index.js"
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "test": "tsx --test test/*.test.ts",
+    "seed": "tsx --env-file-if-exists=.env src/scripts/seed.ts",
+    "admin:create": "tsx --env-file-if-exists=.env src/scripts/createAdmin.ts",
+    "db:emit": "prisma contract emit",
+    "db:init": "prisma db init",
+    "db:update": "prisma db update",
+    "db:plan": "prisma migration plan",
+    "db:migrate": "prisma db migrate",
+    "db:status": "prisma migration status",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
+    "@prisma/orm-family-sql": "^8.0.1",
+    "@prisma/orm-framework": "^8.0.1",
+    "@prisma/orm-postgres": "^8.0.1",
+    "@prisma/orm-target-postgres": "^8.0.1",
+    "@prisma/orm-toolchain": "^8.0.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "@types/pg": "^8.23.1",
     "cors": "^2.8.6",
-    "express": "^5.3.0"
+    "dotenv": "^17.4.2",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "temporal-polyfill": "^1.0.9",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.4.3",
+    "@electric-sql/pglite-socket": "^0.1.3",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^20.19.43",
+    "prisma": "^8.0.1",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   }

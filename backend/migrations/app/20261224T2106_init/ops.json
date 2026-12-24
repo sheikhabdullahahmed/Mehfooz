@@ -1,0 +1,2005 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.alert_rules",
+    "label": "Create table \"alert_rules\"",
+    "summary": "Creates table \"alert_rules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "alert_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"alert_rules\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"alert_rules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"alert_rules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"alert_rules\"",
+        "sql": "CREATE TABLE \"public\".\"alert_rules\" (\n  \"bloodBankId\" uuid NOT NULL,\n  \"donorsPerRound\" int4 NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"nextRoundMinutes\" int4 NOT NULL,\n  \"staffCallMinutes\" int4 NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"urgency\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"alert_rules_urgency_check_c5742b8a\" CHECK (\"urgency\" IN ('now', 'today', 'later'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"alert_rules\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"alert_rules\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"alert_rules\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.blood_banks",
+    "label": "Create table \"blood_banks\"",
+    "summary": "Creates table \"blood_banks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "blood_banks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"blood_banks\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"blood_banks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"blood_banks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"blood_banks\"",
+        "sql": "CREATE TABLE \"public\".\"blood_banks\" (\n  \"accentColor\" text DEFAULT '#DB2417' NOT NULL,\n  \"city\" text NOT NULL,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"logoUrl\" text,\n  \"name\" text NOT NULL,\n  \"senderName\" text NOT NULL,\n  \"slug\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"webAddress\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"blood_banks\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"blood_banks\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"blood_banks\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.blood_requests",
+    "label": "Create table \"blood_requests\"",
+    "summary": "Creates table \"blood_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "blood_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"blood_requests\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"blood_requests\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"blood_requests\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"blood_requests\"",
+        "sql": "CREATE TABLE \"public\".\"blood_requests\" (\n  \"bloodBankId\" uuid NOT NULL,\n  \"bloodGroup\" text NOT NULL,\n  \"completedAt\" timestamptz(3),\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"currentRound\" int4 DEFAULT 0 NOT NULL,\n  \"hospitalId\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"requesterName\" text NOT NULL,\n  \"requesterPhone\" text NOT NULL,\n  \"searchRadiusKm\" int4 DEFAULT 5 NOT NULL,\n  \"status\" text DEFAULT 'searching' NOT NULL,\n  \"units\" int4 DEFAULT 1 NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"urgency\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"blood_requests_bloodGroup_check_ad3659ea\" CHECK (\"bloodGroup\" IN ('A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-')),\n  CONSTRAINT \"blood_requests_status_check_ef626ebf\" CHECK (\"status\" IN ('searching', 'found', 'arrived', 'completed', 'cancelled')),\n  CONSTRAINT \"blood_requests_urgency_check_c5742b8a\" CHECK (\"urgency\" IN ('now', 'today', 'later'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"blood_requests\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"blood_requests\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"blood_requests\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.donations",
+    "label": "Create table \"donations\"",
+    "summary": "Creates table \"donations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "donations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"donations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"donations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"donations\"",
+        "sql": "CREATE TABLE \"public\".\"donations\" (\n  \"donatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"donorId\" uuid NOT NULL,\n  \"hospitalId\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"requestId\" uuid,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"donations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"donations\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"donations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.donor_alerts",
+    "label": "Create table \"donor_alerts\"",
+    "summary": "Creates table \"donor_alerts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "donor_alerts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"donor_alerts\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donor_alerts\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"donor_alerts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"donor_alerts\"",
+        "sql": "CREATE TABLE \"public\".\"donor_alerts\" (\n  \"arrivedAt\" timestamptz(3),\n  \"donorId\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"requestId\" uuid NOT NULL,\n  \"respondedAt\" timestamptz(3),\n  \"round\" int4 NOT NULL,\n  \"sentAt\" timestamptz(3) NOT NULL,\n  \"status\" text DEFAULT 'sent' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"donor_alerts_status_check_4fe7d7d2\" CHECK (\"status\" IN ('sent', 'accepted', 'declined', 'stood_down', 'arrived', 'no_show'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"donor_alerts\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"donor_alerts\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"donor_alerts\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.donors",
+    "label": "Create table \"donors\"",
+    "summary": "Creates table \"donors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "donors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"donors\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"donors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"donors\"",
+        "sql": "CREATE TABLE \"public\".\"donors\" (\n  \"alertRadiusKm\" int4 DEFAULT 10 NOT NULL,\n  \"alertsEnabled\" bool DEFAULT true NOT NULL,\n  \"area\" text,\n  \"authUserId\" uuid,\n  \"bloodBankId\" uuid NOT NULL,\n  \"bloodGroup\" text NOT NULL,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"lastDonatedAt\" timestamptz(3),\n  \"latitude\" float8,\n  \"longitude\" float8,\n  \"maxAlertsPerMonth\" int4 DEFAULT 4 NOT NULL,\n  \"name\" text NOT NULL,\n  \"pausedUntil\" timestamptz(3),\n  \"phone\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"donors_bloodGroup_check_ad3659ea\" CHECK (\"bloodGroup\" IN ('A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"donors\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"donors\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"donors\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.hospitals",
+    "label": "Create table \"hospitals\"",
+    "summary": "Creates table \"hospitals\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "hospitals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"hospitals\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"hospitals\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"hospitals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"hospitals\"",
+        "sql": "CREATE TABLE \"public\".\"hospitals\" (\n  \"address\" text,\n  \"bloodBankId\" uuid NOT NULL,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"latitude\" float8 NOT NULL,\n  \"licensed\" bool DEFAULT true NOT NULL,\n  \"longitude\" float8 NOT NULL,\n  \"name\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"hospitals\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"hospitals\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"hospitals\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.staff",
+    "label": "Create table \"staff\"",
+    "summary": "Creates table \"staff\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "staff"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"staff\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"staff\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"staff\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"staff\"",
+        "sql": "CREATE TABLE \"public\".\"staff\" (\n  \"authUserId\" uuid,\n  \"bloodBankId\" uuid NOT NULL,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"role\" text DEFAULT 'staff' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"staff_role_check_55be2432\" CHECK (\"role\" IN ('admin', 'staff'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"staff\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"staff\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"staff\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.alert_rules.alert_rules_bloodBankId_urgency_key",
+    "label": "Add unique constraint on \"alert_rules\" (bloodBankId, urgency)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "alert_rules_bloodBankId_urgency_key",
+        "table": "alert_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"alert_rules_bloodBankId_urgency_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "alert_rules_bloodBankId_urgency_key",
+          "public",
+          "\"public\".\"alert_rules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"alert_rules_bloodBankId_urgency_key\" on \"alert_rules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"alert_rules_bloodBankId_urgency_key\"",
+        "sql": "ALTER TABLE \"public\".\"alert_rules\" ADD CONSTRAINT \"alert_rules_bloodBankId_urgency_key\" UNIQUE (\"bloodBankId\", \"urgency\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"alert_rules_bloodBankId_urgency_key\" exists on (bloodBankId, urgency)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "alert_rules_bloodBankId_urgency_key",
+          "public",
+          "\"public\".\"alert_rules\"",
+          "u",
+          "[\"bloodBankId\",\"urgency\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.blood_banks.blood_banks_slug_key",
+    "label": "Add unique constraint on \"blood_banks\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "blood_banks_slug_key",
+        "table": "blood_banks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"blood_banks_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "blood_banks_slug_key",
+          "public",
+          "\"public\".\"blood_banks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"blood_banks_slug_key\" on \"blood_banks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"blood_banks_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"blood_banks\" ADD CONSTRAINT \"blood_banks_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"blood_banks_slug_key\" exists on (slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "blood_banks_slug_key",
+          "public",
+          "\"public\".\"blood_banks\"",
+          "u",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.donor_alerts.donor_alerts_requestId_donorId_key",
+    "label": "Add unique constraint on \"donor_alerts\" (requestId, donorId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "donor_alerts_requestId_donorId_key",
+        "table": "donor_alerts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"donor_alerts_requestId_donorId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "donor_alerts_requestId_donorId_key",
+          "public",
+          "\"public\".\"donor_alerts\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"donor_alerts_requestId_donorId_key\" on \"donor_alerts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"donor_alerts_requestId_donorId_key\"",
+        "sql": "ALTER TABLE \"public\".\"donor_alerts\" ADD CONSTRAINT \"donor_alerts_requestId_donorId_key\" UNIQUE (\"requestId\", \"donorId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"donor_alerts_requestId_donorId_key\" exists on (requestId, donorId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "donor_alerts_requestId_donorId_key",
+          "public",
+          "\"public\".\"donor_alerts\"",
+          "u",
+          "[\"requestId\",\"donorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.donors.donors_authUserId_key",
+    "label": "Add unique constraint on \"donors\" (authUserId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "donors_authUserId_key",
+        "table": "donors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"donors_authUserId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "donors_authUserId_key",
+          "public",
+          "\"public\".\"donors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"donors_authUserId_key\" on \"donors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"donors_authUserId_key\"",
+        "sql": "ALTER TABLE \"public\".\"donors\" ADD CONSTRAINT \"donors_authUserId_key\" UNIQUE (\"authUserId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"donors_authUserId_key\" exists on (authUserId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "donors_authUserId_key",
+          "public",
+          "\"public\".\"donors\"",
+          "u",
+          "[\"authUserId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.donors.donors_bloodBankId_phone_key",
+    "label": "Add unique constraint on \"donors\" (bloodBankId, phone)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "donors_bloodBankId_phone_key",
+        "table": "donors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"donors_bloodBankId_phone_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "donors_bloodBankId_phone_key",
+          "public",
+          "\"public\".\"donors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"donors_bloodBankId_phone_key\" on \"donors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"donors_bloodBankId_phone_key\"",
+        "sql": "ALTER TABLE \"public\".\"donors\" ADD CONSTRAINT \"donors_bloodBankId_phone_key\" UNIQUE (\"bloodBankId\", \"phone\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"donors_bloodBankId_phone_key\" exists on (bloodBankId, phone)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "donors_bloodBankId_phone_key",
+          "public",
+          "\"public\".\"donors\"",
+          "u",
+          "[\"bloodBankId\",\"phone\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.staff.staff_authUserId_key",
+    "label": "Add unique constraint on \"staff\" (authUserId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "staff_authUserId_key",
+        "table": "staff"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"staff_authUserId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "staff_authUserId_key",
+          "public",
+          "\"public\".\"staff\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"staff_authUserId_key\" on \"staff\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"staff_authUserId_key\"",
+        "sql": "ALTER TABLE \"public\".\"staff\" ADD CONSTRAINT \"staff_authUserId_key\" UNIQUE (\"authUserId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"staff_authUserId_key\" exists on (authUserId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "staff_authUserId_key",
+          "public",
+          "\"public\".\"staff\"",
+          "u",
+          "[\"authUserId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.staff.staff_bloodBankId_email_key",
+    "label": "Add unique constraint on \"staff\" (bloodBankId, email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "staff_bloodBankId_email_key",
+        "table": "staff"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"staff_bloodBankId_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "staff_bloodBankId_email_key",
+          "public",
+          "\"public\".\"staff\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"staff_bloodBankId_email_key\" on \"staff\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"staff_bloodBankId_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"staff\" ADD CONSTRAINT \"staff_bloodBankId_email_key\" UNIQUE (\"bloodBankId\", \"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"staff_bloodBankId_email_key\" exists on (bloodBankId, email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "staff_bloodBankId_email_key",
+          "public",
+          "\"public\".\"staff\"",
+          "u",
+          "[\"bloodBankId\",\"email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.alert_rules.alert_rules_bloodBankId_idx_4ca62281",
+    "label": "Create index \"alert_rules_bloodBankId_idx_4ca62281\" on \"alert_rules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "alert_rules_bloodBankId_idx_4ca62281",
+        "table": "alert_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"alert_rules_bloodBankId_idx_4ca62281\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"alert_rules_bloodBankId_idx_4ca62281\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"alert_rules_bloodBankId_idx_4ca62281\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"alert_rules_bloodBankId_idx_4ca62281\"",
+        "sql": "CREATE INDEX \"alert_rules_bloodBankId_idx_4ca62281\" ON \"public\".\"alert_rules\" (\"bloodBankId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"alert_rules_bloodBankId_idx_4ca62281\" exists on \"alert_rules\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"alert_rules_bloodBankId_idx_4ca62281\"",
+          "i",
+          "I",
+          "\"public\".\"alert_rules\"",
+          "btree",
+          "[\"bloodBankId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.blood_requests.blood_requests_bloodBankId_idx_4ca62281",
+    "label": "Create index \"blood_requests_bloodBankId_idx_4ca62281\" on \"blood_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "blood_requests_bloodBankId_idx_4ca62281",
+        "table": "blood_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"blood_requests_bloodBankId_idx_4ca62281\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"blood_requests_bloodBankId_idx_4ca62281\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"blood_requests_bloodBankId_idx_4ca62281\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"blood_requests_bloodBankId_idx_4ca62281\"",
+        "sql": "CREATE INDEX \"blood_requests_bloodBankId_idx_4ca62281\" ON \"public\".\"blood_requests\" (\"bloodBankId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"blood_requests_bloodBankId_idx_4ca62281\" exists on \"blood_requests\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"blood_requests_bloodBankId_idx_4ca62281\"",
+          "i",
+          "I",
+          "\"public\".\"blood_requests\"",
+          "btree",
+          "[\"bloodBankId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.blood_requests.blood_requests_bloodBankId_status_idx_c88b105a",
+    "label": "Create index \"blood_requests_bloodBankId_status_idx_c88b105a\" on \"blood_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "blood_requests_bloodBankId_status_idx_c88b105a",
+        "table": "blood_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"blood_requests_bloodBankId_status_idx_c88b105a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"blood_requests_bloodBankId_status_idx_c88b105a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"blood_requests_bloodBankId_status_idx_c88b105a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"blood_requests_bloodBankId_status_idx_c88b105a\"",
+        "sql": "CREATE INDEX \"blood_requests_bloodBankId_status_idx_c88b105a\" ON \"public\".\"blood_requests\" (\"bloodBankId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"blood_requests_bloodBankId_status_idx_c88b105a\" exists on \"blood_requests\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"blood_requests_bloodBankId_status_idx_c88b105a\"",
+          "i",
+          "I",
+          "\"public\".\"blood_requests\"",
+          "btree",
+          "[\"bloodBankId\",\"status\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.blood_requests.blood_requests_hospitalId_idx_94de2e98",
+    "label": "Create index \"blood_requests_hospitalId_idx_94de2e98\" on \"blood_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "blood_requests_hospitalId_idx_94de2e98",
+        "table": "blood_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"blood_requests_hospitalId_idx_94de2e98\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"blood_requests_hospitalId_idx_94de2e98\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"blood_requests_hospitalId_idx_94de2e98\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"blood_requests_hospitalId_idx_94de2e98\"",
+        "sql": "CREATE INDEX \"blood_requests_hospitalId_idx_94de2e98\" ON \"public\".\"blood_requests\" (\"hospitalId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"blood_requests_hospitalId_idx_94de2e98\" exists on \"blood_requests\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"blood_requests_hospitalId_idx_94de2e98\"",
+          "i",
+          "I",
+          "\"public\".\"blood_requests\"",
+          "btree",
+          "[\"hospitalId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.donations.donations_donorId_idx_e0e8e1e7",
+    "label": "Create index \"donations_donorId_idx_e0e8e1e7\" on \"donations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "donations_donorId_idx_e0e8e1e7",
+        "table": "donations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"donations_donorId_idx_e0e8e1e7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donations_donorId_idx_e0e8e1e7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"donations_donorId_idx_e0e8e1e7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"donations_donorId_idx_e0e8e1e7\"",
+        "sql": "CREATE INDEX \"donations_donorId_idx_e0e8e1e7\" ON \"public\".\"donations\" (\"donorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"donations_donorId_idx_e0e8e1e7\" exists on \"donations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"donations_donorId_idx_e0e8e1e7\"",
+          "i",
+          "I",
+          "\"public\".\"donations\"",
+          "btree",
+          "[\"donorId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.donations.donations_hospitalId_idx_94de2e98",
+    "label": "Create index \"donations_hospitalId_idx_94de2e98\" on \"donations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "donations_hospitalId_idx_94de2e98",
+        "table": "donations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"donations_hospitalId_idx_94de2e98\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donations_hospitalId_idx_94de2e98\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"donations_hospitalId_idx_94de2e98\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"donations_hospitalId_idx_94de2e98\"",
+        "sql": "CREATE INDEX \"donations_hospitalId_idx_94de2e98\" ON \"public\".\"donations\" (\"hospitalId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"donations_hospitalId_idx_94de2e98\" exists on \"donations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"donations_hospitalId_idx_94de2e98\"",
+          "i",
+          "I",
+          "\"public\".\"donations\"",
+          "btree",
+          "[\"hospitalId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.donations.donations_requestId_idx_fd667f92",
+    "label": "Create index \"donations_requestId_idx_fd667f92\" on \"donations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "donations_requestId_idx_fd667f92",
+        "table": "donations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"donations_requestId_idx_fd667f92\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donations_requestId_idx_fd667f92\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"donations_requestId_idx_fd667f92\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"donations_requestId_idx_fd667f92\"",
+        "sql": "CREATE INDEX \"donations_requestId_idx_fd667f92\" ON \"public\".\"donations\" (\"requestId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"donations_requestId_idx_fd667f92\" exists on \"donations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"donations_requestId_idx_fd667f92\"",
+          "i",
+          "I",
+          "\"public\".\"donations\"",
+          "btree",
+          "[\"requestId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.donor_alerts.donor_alerts_donorId_idx_e0e8e1e7",
+    "label": "Create index \"donor_alerts_donorId_idx_e0e8e1e7\" on \"donor_alerts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "donor_alerts_donorId_idx_e0e8e1e7",
+        "table": "donor_alerts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"donor_alerts_donorId_idx_e0e8e1e7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donor_alerts_donorId_idx_e0e8e1e7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"donor_alerts_donorId_idx_e0e8e1e7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"donor_alerts_donorId_idx_e0e8e1e7\"",
+        "sql": "CREATE INDEX \"donor_alerts_donorId_idx_e0e8e1e7\" ON \"public\".\"donor_alerts\" (\"donorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"donor_alerts_donorId_idx_e0e8e1e7\" exists on \"donor_alerts\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"donor_alerts_donorId_idx_e0e8e1e7\"",
+          "i",
+          "I",
+          "\"public\".\"donor_alerts\"",
+          "btree",
+          "[\"donorId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.donor_alerts.donor_alerts_donorId_status_idx_999e9292",
+    "label": "Create index \"donor_alerts_donorId_status_idx_999e9292\" on \"donor_alerts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "donor_alerts_donorId_status_idx_999e9292",
+        "table": "donor_alerts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"donor_alerts_donorId_status_idx_999e9292\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donor_alerts_donorId_status_idx_999e9292\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"donor_alerts_donorId_status_idx_999e9292\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"donor_alerts_donorId_status_idx_999e9292\"",
+        "sql": "CREATE INDEX \"donor_alerts_donorId_status_idx_999e9292\" ON \"public\".\"donor_alerts\" (\"donorId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"donor_alerts_donorId_status_idx_999e9292\" exists on \"donor_alerts\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"donor_alerts_donorId_status_idx_999e9292\"",
+          "i",
+          "I",
+          "\"public\".\"donor_alerts\"",
+          "btree",
+          "[\"donorId\",\"status\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.donor_alerts.donor_alerts_requestId_idx_fd667f92",
+    "label": "Create index \"donor_alerts_requestId_idx_fd667f92\" on \"donor_alerts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "donor_alerts_requestId_idx_fd667f92",
+        "table": "donor_alerts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"donor_alerts_requestId_idx_fd667f92\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donor_alerts_requestId_idx_fd667f92\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"donor_alerts_requestId_idx_fd667f92\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"donor_alerts_requestId_idx_fd667f92\"",
+        "sql": "CREATE INDEX \"donor_alerts_requestId_idx_fd667f92\" ON \"public\".\"donor_alerts\" (\"requestId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"donor_alerts_requestId_idx_fd667f92\" exists on \"donor_alerts\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"donor_alerts_requestId_idx_fd667f92\"",
+          "i",
+          "I",
+          "\"public\".\"donor_alerts\"",
+          "btree",
+          "[\"requestId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.donors.donors_bloodBankId_bloodGroup_idx_82fbb76b",
+    "label": "Create index \"donors_bloodBankId_bloodGroup_idx_82fbb76b\" on \"donors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "donors_bloodBankId_bloodGroup_idx_82fbb76b",
+        "table": "donors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"donors_bloodBankId_bloodGroup_idx_82fbb76b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donors_bloodBankId_bloodGroup_idx_82fbb76b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"donors_bloodBankId_bloodGroup_idx_82fbb76b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"donors_bloodBankId_bloodGroup_idx_82fbb76b\"",
+        "sql": "CREATE INDEX \"donors_bloodBankId_bloodGroup_idx_82fbb76b\" ON \"public\".\"donors\" (\"bloodBankId\", \"bloodGroup\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"donors_bloodBankId_bloodGroup_idx_82fbb76b\" exists on \"donors\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"donors_bloodBankId_bloodGroup_idx_82fbb76b\"",
+          "i",
+          "I",
+          "\"public\".\"donors\"",
+          "btree",
+          "[\"bloodBankId\",\"bloodGroup\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.donors.donors_bloodBankId_idx_4ca62281",
+    "label": "Create index \"donors_bloodBankId_idx_4ca62281\" on \"donors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "donors_bloodBankId_idx_4ca62281",
+        "table": "donors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"donors_bloodBankId_idx_4ca62281\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donors_bloodBankId_idx_4ca62281\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"donors_bloodBankId_idx_4ca62281\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"donors_bloodBankId_idx_4ca62281\"",
+        "sql": "CREATE INDEX \"donors_bloodBankId_idx_4ca62281\" ON \"public\".\"donors\" (\"bloodBankId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"donors_bloodBankId_idx_4ca62281\" exists on \"donors\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"donors_bloodBankId_idx_4ca62281\"",
+          "i",
+          "I",
+          "\"public\".\"donors\"",
+          "btree",
+          "[\"bloodBankId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.hospitals.hospitals_bloodBankId_idx_4ca62281",
+    "label": "Create index \"hospitals_bloodBankId_idx_4ca62281\" on \"hospitals\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "hospitals_bloodBankId_idx_4ca62281",
+        "table": "hospitals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"hospitals_bloodBankId_idx_4ca62281\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"hospitals_bloodBankId_idx_4ca62281\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"hospitals_bloodBankId_idx_4ca62281\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"hospitals_bloodBankId_idx_4ca62281\"",
+        "sql": "CREATE INDEX \"hospitals_bloodBankId_idx_4ca62281\" ON \"public\".\"hospitals\" (\"bloodBankId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"hospitals_bloodBankId_idx_4ca62281\" exists on \"hospitals\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"hospitals_bloodBankId_idx_4ca62281\"",
+          "i",
+          "I",
+          "\"public\".\"hospitals\"",
+          "btree",
+          "[\"bloodBankId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.staff.staff_bloodBankId_idx_4ca62281",
+    "label": "Create index \"staff_bloodBankId_idx_4ca62281\" on \"staff\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "staff_bloodBankId_idx_4ca62281",
+        "table": "staff"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"staff_bloodBankId_idx_4ca62281\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"staff_bloodBankId_idx_4ca62281\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"staff_bloodBankId_idx_4ca62281\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"staff_bloodBankId_idx_4ca62281\"",
+        "sql": "CREATE INDEX \"staff_bloodBankId_idx_4ca62281\" ON \"public\".\"staff\" (\"bloodBankId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"staff_bloodBankId_idx_4ca62281\" exists on \"staff\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"staff_bloodBankId_idx_4ca62281\"",
+          "i",
+          "I",
+          "\"public\".\"staff\"",
+          "btree",
+          "[\"bloodBankId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.alert_rules.alert_rules_bloodBankId_fkey",
+    "label": "Add foreign key \"alert_rules_bloodBankId_fkey\" on \"alert_rules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "alert_rules_bloodBankId_fkey",
+        "table": "alert_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"alert_rules_bloodBankId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "alert_rules_bloodBankId_fkey",
+          "public",
+          "\"public\".\"alert_rules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"alert_rules_bloodBankId_fkey\" on \"alert_rules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"alert_rules_bloodBankId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"alert_rules\"\nADD CONSTRAINT \"alert_rules_bloodBankId_fkey\"\nFOREIGN KEY (\"bloodBankId\")\nREFERENCES \"public\".\"blood_banks\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"alert_rules_bloodBankId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "alert_rules_bloodBankId_fkey",
+          "public",
+          "\"public\".\"alert_rules\"",
+          "f",
+          "[\"bloodBankId\"]",
+          "\"public\".\"blood_banks\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.blood_requests.blood_requests_bloodBankId_fkey",
+    "label": "Add foreign key \"blood_requests_bloodBankId_fkey\" on \"blood_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "blood_requests_bloodBankId_fkey",
+        "table": "blood_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"blood_requests_bloodBankId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "blood_requests_bloodBankId_fkey",
+          "public",
+          "\"public\".\"blood_requests\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"blood_requests_bloodBankId_fkey\" on \"blood_requests\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"blood_requests_bloodBankId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"blood_requests\"\nADD CONSTRAINT \"blood_requests_bloodBankId_fkey\"\nFOREIGN KEY (\"bloodBankId\")\nREFERENCES \"public\".\"blood_banks\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"blood_requests_bloodBankId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "blood_requests_bloodBankId_fkey",
+          "public",
+          "\"public\".\"blood_requests\"",
+          "f",
+          "[\"bloodBankId\"]",
+          "\"public\".\"blood_banks\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.blood_requests.blood_requests_hospitalId_fkey",
+    "label": "Add foreign key \"blood_requests_hospitalId_fkey\" on \"blood_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "blood_requests_hospitalId_fkey",
+        "table": "blood_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"blood_requests_hospitalId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "blood_requests_hospitalId_fkey",
+          "public",
+          "\"public\".\"blood_requests\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"blood_requests_hospitalId_fkey\" on \"blood_requests\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"blood_requests_hospitalId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"blood_requests\"\nADD CONSTRAINT \"blood_requests_hospitalId_fkey\"\nFOREIGN KEY (\"hospitalId\")\nREFERENCES \"public\".\"hospitals\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"blood_requests_hospitalId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "blood_requests_hospitalId_fkey",
+          "public",
+          "\"public\".\"blood_requests\"",
+          "f",
+          "[\"hospitalId\"]",
+          "\"public\".\"hospitals\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.donations.donations_donorId_fkey",
+    "label": "Add foreign key \"donations_donorId_fkey\" on \"donations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "donations_donorId_fkey",
+        "table": "donations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"donations_donorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "donations_donorId_fkey",
+          "public",
+          "\"public\".\"donations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"donations_donorId_fkey\" on \"donations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"donations_donorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"donations\"\nADD CONSTRAINT \"donations_donorId_fkey\"\nFOREIGN KEY (\"donorId\")\nREFERENCES \"public\".\"donors\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"donations_donorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "donations_donorId_fkey",
+          "public",
+          "\"public\".\"donations\"",
+          "f",
+          "[\"donorId\"]",
+          "\"public\".\"donors\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.donations.donations_hospitalId_fkey",
+    "label": "Add foreign key \"donations_hospitalId_fkey\" on \"donations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "donations_hospitalId_fkey",
+        "table": "donations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"donations_hospitalId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "donations_hospitalId_fkey",
+          "public",
+          "\"public\".\"donations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"donations_hospitalId_fkey\" on \"donations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"donations_hospitalId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"donations\"\nADD CONSTRAINT \"donations_hospitalId_fkey\"\nFOREIGN KEY (\"hospitalId\")\nREFERENCES \"public\".\"hospitals\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"donations_hospitalId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "donations_hospitalId_fkey",
+          "public",
+          "\"public\".\"donations\"",
+          "f",
+          "[\"hospitalId\"]",
+          "\"public\".\"hospitals\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.donations.donations_requestId_fkey",
+    "label": "Add foreign key \"donations_requestId_fkey\" on \"donations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "donations_requestId_fkey",
+        "table": "donations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"donations_requestId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "donations_requestId_fkey",
+          "public",
+          "\"public\".\"donations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"donations_requestId_fkey\" on \"donations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"donations_requestId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"donations\"\nADD CONSTRAINT \"donations_requestId_fkey\"\nFOREIGN KEY (\"requestId\")\nREFERENCES \"public\".\"blood_requests\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"donations_requestId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "donations_requestId_fkey",
+          "public",
+          "\"public\".\"donations\"",
+          "f",
+          "[\"requestId\"]",
+          "\"public\".\"blood_requests\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.donor_alerts.donor_alerts_donorId_fkey",
+    "label": "Add foreign key \"donor_alerts_donorId_fkey\" on \"donor_alerts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "donor_alerts_donorId_fkey",
+        "table": "donor_alerts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"donor_alerts_donorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "donor_alerts_donorId_fkey",
+          "public",
+          "\"public\".\"donor_alerts\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"donor_alerts_donorId_fkey\" on \"donor_alerts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"donor_alerts_donorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"donor_alerts\"\nADD CONSTRAINT \"donor_alerts_donorId_fkey\"\nFOREIGN KEY (\"donorId\")\nREFERENCES \"public\".\"donors\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"donor_alerts_donorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "donor_alerts_donorId_fkey",
+          "public",
+          "\"public\".\"donor_alerts\"",
+          "f",
+          "[\"donorId\"]",
+          "\"public\".\"donors\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.donor_alerts.donor_alerts_requestId_fkey",
+    "label": "Add foreign key \"donor_alerts_requestId_fkey\" on \"donor_alerts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "donor_alerts_requestId_fkey",
+        "table": "donor_alerts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"donor_alerts_requestId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "donor_alerts_requestId_fkey",
+          "public",
+          "\"public\".\"donor_alerts\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"donor_alerts_requestId_fkey\" on \"donor_alerts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"donor_alerts_requestId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"donor_alerts\"\nADD CONSTRAINT \"donor_alerts_requestId_fkey\"\nFOREIGN KEY (\"requestId\")\nREFERENCES \"public\".\"blood_requests\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"donor_alerts_requestId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "donor_alerts_requestId_fkey",
+          "public",
+          "\"public\".\"donor_alerts\"",
+          "f",
+          "[\"requestId\"]",
+          "\"public\".\"blood_requests\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.donors.donors_bloodBankId_fkey",
+    "label": "Add foreign key \"donors_bloodBankId_fkey\" on \"donors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "donors_bloodBankId_fkey",
+        "table": "donors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"donors_bloodBankId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "donors_bloodBankId_fkey",
+          "public",
+          "\"public\".\"donors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"donors_bloodBankId_fkey\" on \"donors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"donors_bloodBankId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"donors\"\nADD CONSTRAINT \"donors_bloodBankId_fkey\"\nFOREIGN KEY (\"bloodBankId\")\nREFERENCES \"public\".\"blood_banks\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"donors_bloodBankId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "donors_bloodBankId_fkey",
+          "public",
+          "\"public\".\"donors\"",
+          "f",
+          "[\"bloodBankId\"]",
+          "\"public\".\"blood_banks\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.hospitals.hospitals_bloodBankId_fkey",
+    "label": "Add foreign key \"hospitals_bloodBankId_fkey\" on \"hospitals\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "hospitals_bloodBankId_fkey",
+        "table": "hospitals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"hospitals_bloodBankId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "hospitals_bloodBankId_fkey",
+          "public",
+          "\"public\".\"hospitals\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"hospitals_bloodBankId_fkey\" on \"hospitals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"hospitals_bloodBankId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"hospitals\"\nADD CONSTRAINT \"hospitals_bloodBankId_fkey\"\nFOREIGN KEY (\"bloodBankId\")\nREFERENCES \"public\".\"blood_banks\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"hospitals_bloodBankId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "hospitals_bloodBankId_fkey",
+          "public",
+          "\"public\".\"hospitals\"",
+          "f",
+          "[\"bloodBankId\"]",
+          "\"public\".\"blood_banks\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.staff.staff_bloodBankId_fkey",
+    "label": "Add foreign key \"staff_bloodBankId_fkey\" on \"staff\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "staff_bloodBankId_fkey",
+        "table": "staff"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"staff_bloodBankId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "staff_bloodBankId_fkey",
+          "public",
+          "\"public\".\"staff\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"staff_bloodBankId_fkey\" on \"staff\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"staff_bloodBankId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"staff\"\nADD CONSTRAINT \"staff_bloodBankId_fkey\"\nFOREIGN KEY (\"bloodBankId\")\nREFERENCES \"public\".\"blood_banks\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"staff_bloodBankId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "staff_bloodBankId_fkey",
+          "public",
+          "\"public\".\"staff\"",
+          "f",
+          "[\"bloodBankId\"]",
+          "\"public\".\"blood_banks\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

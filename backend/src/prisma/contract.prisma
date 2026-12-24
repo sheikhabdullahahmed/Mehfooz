@@ -1,0 +1,320 @@
+// use prisma-8
+
+// Mehfooz data contract. Har change ke baad: npm run db:emit, phir migration (dekhein CLAUDE.md).
+// Product rules: DESIGN.md (design zip). Kabhi test results store na karein.
+// Har model par @@rls (bina policy): Supabase ki public API se koi row nahi milti, sirf Express backend parh sakta hai.
+
+capabilities {
+  +postgres15
+  +postgresDriver
+}
+
+// ---------- Enums ----------
+
+enum BloodGroup {
+  @@type("pg/text@1")
+  A_POS  = "A+"
+  A_NEG  = "A-"
+  B_POS  = "B+"
+  B_NEG  = "B-"
+  O_POS  = "O+"
+  O_NEG  = "O-"
+  AB_POS = "AB+"
+  AB_NEG = "AB-"
+}
+
+enum Urgency {
+  @@type("pg/text@1")
+  now   = "now"
+  today = "today"
+  later = "later"
+}
+
+enum RequestStatus {
+  @@type("pg/text@1")
+  searching = "searching"
+  found     = "found"
+  arrived   = "arrived"
+  completed = "completed"
+  cancelled = "cancelled"
+}
+
+enum AlertStatus {
+  @@type("pg/text@1")
+  sent       = "sent"
+  accepted   = "accepted"
+  declined   = "declined"
+  stood_down = "stood_down"
+  arrived    = "arrived"
+  no_show    = "no_show"
+}
+
+enum StaffRole {
+  @@type("pg/text@1")
+  admin = "admin"
+  staff = "staff"
+}
+
+// suspended: us blood bank ka staff login nahi kar sakta.
+enum BankStatus {
+  @@type("pg/text@1")
+  active    = "active"
+  suspended = "suspended"
+}
+
+// ---------- Super admin (Mehfooz ki apni team) ----------
+
+// Kisi blood bank ka hissa nahi: blood banks banata, band karta aur unke pehle admin ko bulata hai.
+model PlatformAdmin {
+  id         Uuid               @id @onCreate(uuid(7))
+  // Supabase auth user.
+  authUserId Uuid               @unique
+  name       String
+  email      String             @unique
+  createdAt  temporal.CreatedAt
+
+  sessions Session[]
+
+  @@rls
+  @@map("platform_admins")
+}
+
+// ---------- Client (white-label) ----------
+
+// Ek blood bank = ek client. Har client ka data doosre client ke staff ko kabhi nazar na aaye.
+model BloodBank {
+  id          Uuid               @id @onCreate(uuid(7))
+  name        String
+  slug        String             @unique
+  logoUrl     String?
+  accentColor String             @default("#DB2417")
+  senderName  String
+  phone       String?
+  webAddress  String?
+  city        String
+  status      BankStatus         @default(active)
+  createdAt   temporal.CreatedAt
+  updatedAt   temporal.UpdatedAt
+
+  alertRules AlertRule[]
+  hospitals  Hospital[]
+  donors     Donor[]
+  staff      Staff[]
+  requests   BloodRequest[]
+
+  @@rls
+  @@map("blood_banks")
+}
+
+// Alert rounds har client ke liye editable (DESIGN.md: Now 10/1min/3min, Today 5/5min/20min, Later 3/30min/2h).
+model AlertRule {
+  id               Uuid               @id @onCreate(uuid(7))
+  bloodBankId      Uuid
+  bloodBank        BloodBank          @relation(fields: [bloodBankId], references: [id], onDelete: Cascade)
+  urgency          Urgency
+  donorsPerRound   Int
+  nextRoundMinutes Int
+  staffCallMinutes Int
+  updatedAt        temporal.UpdatedAt
+
+  @@unique([bloodBankId, urgency])
+  @@rls
+  @@map("alert_rules")
+}
+
+// Donors sirf licensed blood banks/hospitals par jaate hain.
+model Hospital {
+  id          Uuid               @id @onCreate(uuid(7))
+  bloodBankId Uuid
+  bloodBank   BloodBank          @relation(fields: [bloodBankId], references: [id], onDelete: Cascade)
+  name        String
+  address     String?
+  latitude    Float
+  longitude   Float
+  licensed    Boolean            @default(true)
+  createdAt   temporal.CreatedAt
+
+  requests  BloodRequest[]
+  donations Donation[]
+
+  @@rls
+  @@map("hospitals")
+}
+
+// ---------- People ----------
+
+model Donor {
+  id                Uuid               @id @onCreate(uuid(7))
+  bloodBankId       Uuid
+  bloodBank         BloodBank          @relation(fields: [bloodBankId], references: [id], onDelete: Cascade)
+  // Supabase auth user (login ke baad bharega).
+  authUserId        Uuid?              @unique
+  name              String
+  // Family ko donor ka phone kabhi nahi dikhana.
+  phone             String
+  bloodGroup        BloodGroup
+  area              String?
+  latitude          Float?
+  longitude         Float?
+  // Donor khud chunta hai: alerts on/off, kitni door tak, mahine mein kitni dafa. Kabhi zyada na poochein.
+  alertsEnabled     Boolean            @default(true)
+  alertRadiusKm     Int                @default(10)
+  maxAlertsPerMonth Int                @default(4)
+  pausedUntil       DateTime?
+  lastDonatedAt     DateTime?
+  createdAt         temporal.CreatedAt
+  updatedAt         temporal.UpdatedAt
+
+  alerts    DonorAlert[]
+  donations Donation[]
+
+  @@unique([bloodBankId, phone])
+  @@index([bloodBankId, bloodGroup])
+  @@rls
+  @@map("donors")
+}
+
+model Staff {
+  id          Uuid               @id @onCreate(uuid(7))
+  bloodBankId Uuid
+  bloodBank   BloodBank          @relation(fields: [bloodBankId], references: [id], onDelete: Cascade)
+  // Supabase auth user. Khaali matlab invite hua hai, abhi password nahi banaya.
+  authUserId  Uuid?              @unique
+  name        String
+  // Poore system mein ek email ek hi staff ki: Supabase mein ek email ka ek hi login hota hai.
+  email       String             @unique
+  role        StaffRole          @default(staff)
+  active      Boolean            @default(true)
+  lastLoginAt DateTime?
+  createdAt   temporal.CreatedAt
+
+  sessions  Session[]
+  setupLink SetupLink?
+
+  @@index([bloodBankId])
+  @@rls
+  @@map("staff")
+}
+
+// ---------- Login ----------
+
+// Browser ki cookie mein sirf random token hota hai, yahan us ka hash. Row mitao to login foran khatam.
+model Session {
+  id        Uuid               @id @onCreate(uuid(7))
+  tokenHash String             @unique
+  // In dono mein se ek hi bhara hota hai.
+  staffId   Uuid?
+  staff     Staff?             @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  adminId   Uuid?
+  admin     PlatformAdmin?     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  // Donor/family app: phone OTP se tasdeeq shuda number. Donor profile isi number se milta hai.
+  phone     String?
+  expiresAt DateTime
+  createdAt temporal.CreatedAt
+
+  @@index([staffId])
+  @@index([adminId])
+  @@rls
+  @@map("sessions")
+}
+
+// Password banane ka ek dafa wala link: naye staff ka invite, ya password bhoolne par. Ek staff ka ek hi link.
+// Phone login ka ek dafa ka code. Sirf hash rehta hai, 5 minute chalta hai.
+model OtpCode {
+  id        Uuid               @id @onCreate(uuid(7))
+  phone     String
+  codeHash  String
+  attempts  Int                @default(0)
+  expiresAt DateTime
+  createdAt temporal.CreatedAt
+
+  @@index([phone])
+  @@rls
+  @@map("otp_codes")
+}
+
+model SetupLink {
+  id        Uuid               @id @onCreate(uuid(7))
+  tokenHash String             @unique
+  staffId   Uuid               @unique
+  staff     Staff              @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt temporal.CreatedAt
+
+  @@rls
+  @@map("setup_links")
+}
+
+// ---------- Requests and alerts ----------
+
+model BloodRequest {
+  id             Uuid               @id @onCreate(uuid(7))
+  bloodBankId    Uuid
+  bloodBank      BloodBank          @relation(fields: [bloodBankId], references: [id], onDelete: Cascade)
+  hospitalId     Uuid
+  hospital       Hospital           @relation(fields: [hospitalId], references: [id])
+  bloodGroup     BloodGroup
+  units          Int                @default(1)
+  urgency        Urgency
+  status         RequestStatus      @default(searching)
+  requesterName  String
+  requesterPhone String
+  // Search 5, 10, phir 15 km tak phailti hai.
+  currentRound   Int                @default(0)
+  searchRadiusKm Int                @default(5)
+  startedAt      DateTime?
+  nextRoundAt    DateTime?
+  // Bhara ho to donor nahi mil raha: staff khud call kare.
+  needsStaffAt   DateTime?
+  foundAt        DateTime?
+  createdAt      temporal.CreatedAt
+  updatedAt      temporal.UpdatedAt
+  completedAt    DateTime?
+
+  alerts    DonorAlert[]
+  donations Donation[]
+
+  @@index([bloodBankId, status])
+  @@index([bloodBankId, requesterPhone])
+  @@rls
+  @@map("blood_requests")
+}
+
+// Ek request par ek donor ko ek hi alert. Pichle round wala donor bhi "haan" keh sakta hai.
+// Accept atomic hona chahiye: do donors ek hi jagah na le sakein (backend transaction mein).
+model DonorAlert {
+  id          Uuid               @id @onCreate(uuid(7))
+  requestId   Uuid
+  request     BloodRequest       @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  donorId     Uuid
+  donor       Donor              @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  round       Int
+  status      AlertStatus        @default(sent)
+  // Ilaqe se hospital ka seedhi line ka fasla, aur pohanchne ka andaza.
+  distanceKm  Float?
+  etaMinutes  Int?
+  // Staff ne call ki magar jawab nahi mila.
+  noAnswerAt  DateTime?
+  sentAt      temporal.CreatedAt
+  respondedAt DateTime?
+  arrivedAt   DateTime?
+
+  @@unique([requestId, donorId])
+  @@index([donorId, status])
+  @@rls
+  @@map("donor_alerts")
+}
+
+model Donation {
+  id         Uuid          @id @onCreate(uuid(7))
+  donorId    Uuid
+  donor      Donor         @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  hospitalId Uuid
+  hospital   Hospital      @relation(fields: [hospitalId], references: [id])
+  requestId  Uuid?
+  request    BloodRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  donatedAt  DateTime      @default(now())
+
+  @@rls
+  @@map("donations")
+}

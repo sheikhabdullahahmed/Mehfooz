@@ -1,0 +1,471 @@
+[
+  {
+    "id": "column.public.blood_requests.foundAt",
+    "label": "Add column \"foundAt\" to \"blood_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "foundAt",
+        "table": "blood_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"foundAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "blood_requests",
+          "foundAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"foundAt\" on \"blood_requests\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"foundAt\"",
+        "sql": "ALTER TABLE \"public\".\"blood_requests\" ADD COLUMN \"foundAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"foundAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "blood_requests",
+          "foundAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"foundAt\" on \"blood_requests\""
+        }
+      },
+      {
+        "description": "verify column \"foundAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "blood_requests",
+          "foundAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.blood_requests.needsStaffAt",
+    "label": "Add column \"needsStaffAt\" to \"blood_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "needsStaffAt",
+        "table": "blood_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"needsStaffAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "blood_requests",
+          "needsStaffAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"needsStaffAt\" on \"blood_requests\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"needsStaffAt\"",
+        "sql": "ALTER TABLE \"public\".\"blood_requests\" ADD COLUMN \"needsStaffAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"needsStaffAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "blood_requests",
+          "needsStaffAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"needsStaffAt\" on \"blood_requests\""
+        }
+      },
+      {
+        "description": "verify column \"needsStaffAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "blood_requests",
+          "needsStaffAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.blood_requests.nextRoundAt",
+    "label": "Add column \"nextRoundAt\" to \"blood_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "nextRoundAt",
+        "table": "blood_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"nextRoundAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "blood_requests",
+          "nextRoundAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"nextRoundAt\" on \"blood_requests\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"nextRoundAt\"",
+        "sql": "ALTER TABLE \"public\".\"blood_requests\" ADD COLUMN \"nextRoundAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"nextRoundAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "blood_requests",
+          "nextRoundAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"nextRoundAt\" on \"blood_requests\""
+        }
+      },
+      {
+        "description": "verify column \"nextRoundAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "blood_requests",
+          "nextRoundAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.blood_requests.startedAt",
+    "label": "Add column \"startedAt\" to \"blood_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "startedAt",
+        "table": "blood_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"startedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "blood_requests",
+          "startedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"startedAt\" on \"blood_requests\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"startedAt\"",
+        "sql": "ALTER TABLE \"public\".\"blood_requests\" ADD COLUMN \"startedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"startedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "blood_requests",
+          "startedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"startedAt\" on \"blood_requests\""
+        }
+      },
+      {
+        "description": "verify column \"startedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "blood_requests",
+          "startedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.donor_alerts.distanceKm",
+    "label": "Add column \"distanceKm\" to \"donor_alerts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "distanceKm",
+        "table": "donor_alerts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"distanceKm\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "donor_alerts",
+          "distanceKm"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"distanceKm\" on \"donor_alerts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"distanceKm\"",
+        "sql": "ALTER TABLE \"public\".\"donor_alerts\" ADD COLUMN \"distanceKm\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"distanceKm\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "donor_alerts",
+          "distanceKm"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"distanceKm\" on \"donor_alerts\""
+        }
+      },
+      {
+        "description": "verify column \"distanceKm\" has type \"double precision\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "donor_alerts",
+          "distanceKm",
+          "double precision"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.donor_alerts.etaMinutes",
+    "label": "Add column \"etaMinutes\" to \"donor_alerts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "etaMinutes",
+        "table": "donor_alerts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"etaMinutes\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "donor_alerts",
+          "etaMinutes"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"etaMinutes\" on \"donor_alerts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"etaMinutes\"",
+        "sql": "ALTER TABLE \"public\".\"donor_alerts\" ADD COLUMN \"etaMinutes\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"etaMinutes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "donor_alerts",
+          "etaMinutes"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"etaMinutes\" on \"donor_alerts\""
+        }
+      },
+      {
+        "description": "verify column \"etaMinutes\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "donor_alerts",
+          "etaMinutes",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.donor_alerts.noAnswerAt",
+    "label": "Add column \"noAnswerAt\" to \"donor_alerts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "noAnswerAt",
+        "table": "donor_alerts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"noAnswerAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "donor_alerts",
+          "noAnswerAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"noAnswerAt\" on \"donor_alerts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"noAnswerAt\"",
+        "sql": "ALTER TABLE \"public\".\"donor_alerts\" ADD COLUMN \"noAnswerAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"noAnswerAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "donor_alerts",
+          "noAnswerAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"noAnswerAt\" on \"donor_alerts\""
+        }
+      },
+      {
+        "description": "verify column \"noAnswerAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "donor_alerts",
+          "noAnswerAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.blood_requests.blood_requests_bloodBankId_requesterPhone_idx_b7aea075",
+    "label": "Create index \"blood_requests_bloodBankId_requesterPhone_idx_b7aea075\" on \"blood_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "blood_requests_bloodBankId_requesterPhone_idx_b7aea075",
+        "table": "blood_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"blood_requests_bloodBankId_requesterPhone_idx_b7aea075\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"blood_requests_bloodBankId_requesterPhone_idx_b7aea075\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"blood_requests_bloodBankId_requesterPhone_idx_b7aea075\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"blood_requests_bloodBankId_requesterPhone_idx_b7aea075\"",
+        "sql": "CREATE INDEX \"blood_requests_bloodBankId_requesterPhone_idx_b7aea075\" ON \"public\".\"blood_requests\" (\"bloodBankId\", \"requesterPhone\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"blood_requests_bloodBankId_requesterPhone_idx_b7aea075\" exists on \"blood_requests\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"blood_requests_bloodBankId_requesterPhone_idx_b7aea075\"",
+          "i",
+          "I",
+          "\"public\".\"blood_requests\"",
+          "btree",
+          "[\"bloodBankId\",\"requesterPhone\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  }
+]

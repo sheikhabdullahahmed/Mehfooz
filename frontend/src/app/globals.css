@@ -1,26 +1,174 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Design tokens (DESIGN.md). Accent client config se runtime par aata hai: --accent, --accent-dark, --on-accent (layout.tsx). */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist), Inter, sans-serif;
+
+  --color-ground: #E4E5E1;
+  --color-ground-phone: #ECEDEA;
+  --color-ink: #121211;
+  --color-muted: #5F615C;
+  --color-nav-muted: #4A4B47;
+  --color-accent: var(--accent);
+  --color-accent-dark: var(--accent-dark);
+  --color-on-accent: var(--on-accent);
+  --color-blush: #F9C9C2;
+  --color-success: #14613A;
+  --color-line: #ECECE8;
+  --color-tile: #F1F1EE;
+  --color-chip: #EDEDEA;
+  --color-outline: #E3E3DE;
+  --color-focus: #2F6FED;
+  --color-track: #D2D3CE;
+  --color-heading-soft: #6A6C66;
+  --color-blush-ink: #4A2320;
+  --color-map: #E9EAE7;
+
+  /* Dark (ink) cards ke andar: panels, text, rings */
+  --color-panel: #2A2A28;
+  --color-panel-soft: #242422;
+  --color-on-ink: #DEDEDA;
+  --color-on-ink-soft: #D3D3CE;
+  --color-on-ink-muted: #C9C9C3;
+  --color-ring-1: #55554F;
+  --color-ring-2: #3B3B37;
+  --color-ring-3: #2C2C29;
+  --color-ring-4: #232321;
+
+  --color-success-mid: #1E7A4C;
+  --color-success-bright: #5BD08D;
+  --color-success-soft: #DFF2E6;
+  --color-warn: #7A4600;
+  --color-warn-soft: #FFE9C7;
+
+  /* Accent se nikle hue shades, taake client ka color badle to ye bhi badlein. */
+  --color-accent-glow: color-mix(in srgb, var(--accent) 49%, black);
+  --color-accent-bright: oklch(from var(--accent) calc(l + 0.085) c h);
+
+  --radius-card-lg: 40px;
+  --radius-card: 28px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    /* Design browser ki "normal" line-height use karta hai, Tailwind ki 1.5 nahi. */
+    line-height: normal;
+  }
+
+  body {
+    background: var(--color-ground-phone);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  @media (width >= 48rem) {
+    body {
+      background: var(--color-ground);
+    }
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Bade numbers: blood group, counts */
+@utility numeral {
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(-8px) rotate(-2deg);
+  }
+  to {
+    transform: translateY(10px) rotate(3deg);
+  }
+}
+
+@utility animate-bob {
+  animation: bob 6s ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes ping-soft {
+  from {
+    transform: scale(0.5);
+    opacity: 0.35;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@utility animate-ping-soft {
+  animation: ping-soft 2.4s ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Dark card par cell ke peeche ki roshni */
+@utility glow {
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color-accent-glow) 0%, transparent 66%);
+}
+
+/* Button loader (components/Spinner.tsx). Kam motion wale users ke liye dheema, band nahi:
+   warna pata nahi chalta ke kaam ho raha hai. */
+@keyframes spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  animation: spinner-turn 0.7s linear infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
+  }
+}
+
+/* shadcn Select ki list (components/ui/select.tsx): halka sa khulna. */
+@keyframes select-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.select-pop[data-state="open"] {
+  animation: select-pop-in 140ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select-pop[data-state="open"] {
+    animation: none;
+  }
 }
