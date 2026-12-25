@@ -15,6 +15,9 @@ export const DEMO_LOGINS = {
   family: "+923999999999",
 };
 
+// Join page ka demo donor (seed ke baqi farzi donors nahi).
+export const isDemoLogin = (phone: string) => DEMO_DONORS.some((d) => d.phone === phone);
+
 // Demo donor har login par dobara tayyar: pichle demo mein khoon diya ho ya alerts band kiye hon to bhi alert aaye.
 export async function refreshDemoDonor(phone: string): Promise<void> {
   if (!DEMO_DONORS.some((d) => d.phone === phone)) return;
@@ -42,7 +45,8 @@ export async function answerForDemoDonors(now = new Date()): Promise<void> {
   const withPerson = new Set(demo.filter((a) => present.has(a.donor.phone)).map((a) => a.requestId));
 
   for (const alert of demo) {
-    if (people.has(alert.donor.phone)) continue;
+    // Join page ke demo donors ka jawab demo dikhane wala khud deta hai (unhi se login kar ke).
+    if (people.has(alert.donor.phone) || isDemoLogin(alert.donor.phone)) continue;
     const act = nextStep(alert, now, withPerson.has(alert.requestId) ? THINK_WITH_PERSON_MS : THINK_MS);
     if (act) await getDb().transaction((tx) => act(tx, alert.requestId, alert.donorId)).catch(() => {}); // Halat isi lamhe badal gayi.
   }

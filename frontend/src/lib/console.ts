@@ -36,6 +36,8 @@ export type AskedDonor = {
   round: number;
   status: "sent" | "accepted" | "declined" | "stood_down" | "arrived" | "no_show";
   noAnswer: boolean;
+  // Join page ka demo account (Ali, Sara, Bilal Demo): demo mein isi number se login kar ke jawab dein.
+  demoLogin: boolean;
   donated: boolean;
   minutesLeft: number;
   progress: number;

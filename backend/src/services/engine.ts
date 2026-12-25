@@ -1,7 +1,8 @@
 import { etaFor, kmBetween } from "../lib/distance.js";
 import { HttpError } from "../lib/http.js";
 import { getDb } from "../prisma/db.js";
-import { answerForDemoDonors } from "./demo.js";
+import { env } from "../config/env.js";
+import { answerForDemoDonors, isDemoLogin } from "./demo.js";
 import { DAYS_BETWEEN_DONATIONS } from "./donors.js";
 
 // Asal product: donor jawab na de to agle se poocho, jab tak koi aa na jaye.
@@ -42,8 +43,14 @@ async function candidates(tx: Tx, request: Request, now: Date) {
       return mine.filter((a) => a.sentAt.getTime() > monthAgo).length < donor.maxAlertsPerMonth;
     })
     .map((donor) => ({ donor, km: kmBetween(donor, hospital) }))
-    .filter((c): c is { donor: (typeof donors)[number]; km: number } => c.km !== null && c.km <= c.donor.alertRadiusKm)
-    .sort((a, b) => a.km - b.km);
+    // Demo mode: join page ke demo donors (Ali, Sara, Bilal) door hon to bhi, taa ke demo mein unhi se login kar ke jawab diya ja sake.
+    .filter((c): c is { donor: (typeof donors)[number]; km: number } => c.km !== null && (c.km <= c.donor.alertRadiusKm || pinned(c.donor.phone)))
+    .sort((a, b) => Number(pinned(b.donor.phone)) - Number(pinned(a.donor.phone)) || a.km - b.km);
+}
+
+// Demo mode mein join page ke demo donors sab se pehle poochhe jate hain, daire ke bahar hon to bhi.
+function pinned(phone: string): boolean {
+  return env.DEMO_MODE && isDemoLogin(phone);
 }
 
 // Ek request ka agla qadam, agar us ka waqt aa gaya ho.
@@ -62,7 +69,7 @@ export async function advance(requestId: string, now = new Date()): Promise<void
       // Daire mein log poore na hon to usi waqt agla daira.
       const first = Math.min(currentRound, RADIUS_STEPS.length - 1);
       const radius = RADIUS_STEPS.slice(first).find((km) => all.filter((c) => c.km <= km).length >= rule.donorsPerRound) ?? 15;
-      const next = all.filter((c) => c.km <= radius).slice(0, rule.donorsPerRound);
+      const next = all.filter((c) => c.km <= radius || pinned(c.donor.phone)).slice(0, rule.donorsPerRound);
       if (next.length) {
         currentRound += 1;
         searchRadiusKm = Math.max(searchRadiusKm, radius);

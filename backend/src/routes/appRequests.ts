@@ -7,7 +7,7 @@ import { bloodGroup, personName, rowId, units, urgency } from "../lib/validation
 import { requireAppUser } from "../middleware/auth.js";
 import { getDb } from "../prisma/db.js";
 import { DEMO_LOGINS } from "../services/demo.js";
-import { appBank, findDonor } from "../services/donors.js";
+import { appBank, DAYS_BETWEEN_DONATIONS, findDonor } from "../services/donors.js";
 import { accept, cancel, drop } from "../services/engine.js";
 import { createRequest, donorAlert, familyRequest, hospitalsOf, OPEN } from "../services/requests.js";
 
@@ -35,7 +35,7 @@ appRequestsRouter.get("/home", async (req, res) => {
   const bank = await appBank();
   const phone = await readSession(req, "app");
   const contact = { senderName: bank.senderName, phone: bank.phone };
-  if (!phone) return void res.json({ bank: contact, signedIn: false, donor: null, alert: null, request: null, nearby: [] });
+  if (!phone) return void res.json({ bank: contact, signedIn: false, donor: null, alert: null, request: null, nearby: [], thanks: null });
 
   const [donor, request] = await Promise.all([findDonor(bank.id, phone), familyRequest(bank.id, phone)]);
   const alert = donor && (await donorAlert(donor.id));
@@ -46,8 +46,27 @@ appRequestsRouter.get("/home", async (req, res) => {
     alert,
     request: request && { status: request.status, bloodGroup: request.bloodGroup, hospital: request.hospital.name },
     nearby: donor ? await nearby(bank.id, donor, alert?.requestId) : [],
+    thanks: donor ? await thanks(donor.id) : null,
   });
 });
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+// Itne din tak donor ko shukriya aur donation ka record dikhta hai (app khud ek dafa dikha kar band karti hai).
+const THANKS_DAYS = 3;
+
+// Donor ki taaza donation: staff ne "donated" lagaya to app shukriya aur record dikhati hai.
+async function thanks(donorId: string) {
+  const donations = await getDb().orm.public.Donation.include("hospital").where({ donorId }).orderBy((d) => d.donatedAt.desc()).all();
+  const last = donations[0];
+  if (!last || Date.now() - last.donatedAt.getTime() > THANKS_DAYS * DAY_MS) return null;
+  return {
+    id: last.id,
+    donatedAt: last.donatedAt,
+    hospital: last.hospital.name,
+    number: donations.length,
+    nextEligibleAt: new Date(last.donatedAt.getTime() + DAYS_BETWEEN_DONATIONS * DAY_MS),
+  };
+}
 
 type Donor = NonNullable<Awaited<ReturnType<typeof findDonor>>>;
 

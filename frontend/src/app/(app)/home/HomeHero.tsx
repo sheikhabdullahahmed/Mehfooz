@@ -48,11 +48,11 @@ export function HomeHero() {
           width={236}
           height={236}
           priority
-          className="absolute -top-[34px] -right-[52px] size-[236px] md:hidden"
+          className="cell-3d absolute -top-[34px] -right-[52px] size-[236px] md:hidden"
         />
         <span className="absolute -top-5 -right-10 hidden md:block">
           <span className="block animate-bob">
-            <Image src="/images/cell-1.png" alt="" width={520} height={520} priority className="block size-[520px]" />
+            <Image src="/images/cell-1.png" alt="" width={520} height={520} priority className="cell-3d block size-[520px]" />
           </span>
         </span>
       </span>

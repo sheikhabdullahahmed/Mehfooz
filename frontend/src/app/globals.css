@@ -271,3 +271,73 @@
     opacity: 0;
   }
 }
+
+/* Blood cell ka 3D jhoolna: aage peeche jhukta, ghoomta aur tairta hai. `transform` se, taa ke Tailwind ki
+   translate/rotate classes (alag properties) aur bahar wala animate-bob dono saath chalein. Filter nahi chhoote:
+   blur wale cells blur hi rahein. */
+@keyframes cell-tumble {
+  0%,
+  100% {
+    transform: perspective(900px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) translateY(0) scale(1);
+  }
+  25% {
+    transform: perspective(900px) rotateX(16deg) rotateY(-20deg) rotateZ(5deg) translateY(-8px) scale(1.03);
+  }
+  50% {
+    transform: perspective(900px) rotateX(-10deg) rotateY(18deg) rotateZ(-4deg) translateY(5px) scale(0.98);
+  }
+  75% {
+    transform: perspective(900px) rotateX(12deg) rotateY(10deg) rotateZ(6deg) translateY(-4px) scale(1.02);
+  }
+}
+
+@utility cell-3d {
+  animation: cell-tumble 11s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Donation ke baad shukriya: card neeche se aata hai, chhote cells oopar tairte hain. */
+@keyframes thanks-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes thanks-up {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.97);
+  }
+}
+@keyframes thanks-rise {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
+}
+.thanks-backdrop {
+  animation: thanks-fade 0.25s ease-out;
+}
+.thanks-card {
+  animation: thanks-up 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.thanks-rise {
+  animation: thanks-rise 4s ease-in-out infinite;
+}
+.thanks-rise.delay {
+  animation-delay: -2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .thanks-backdrop,
+  .thanks-card,
+  .thanks-rise {
+    animation: none;
+  }
+}

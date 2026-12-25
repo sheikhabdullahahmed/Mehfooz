@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { CallLink } from "@/components/CallLink";
 import { Button, ButtonLink, buttonClasses } from "@/components/Button";
 import { Cell } from "@/components/Cell";
-import { PhoneIcon } from "@/components/icons";
+import { ArrowUpRightIcon, PhoneIcon } from "@/components/icons";
 import { Empty, Loading } from "@/components/Loading";
 import { Initials } from "@/components/portal/Initials";
 import { RealMap, type MapPadding, type MapPin } from "@/components/RealMap";
@@ -14,7 +14,7 @@ import { api, errorText, useApi } from "@/lib/api";
 import { showGroup } from "@/lib/blood";
 import { LIVE, type AskedDonor, type Outcome, type OverviewData, type RequestDetail } from "@/lib/console";
 import { offset, type LngLat } from "@/lib/geo";
-import { clockTime, firstName, plural } from "@/lib/text";
+import { clockTime, firstName, plural, showPhone } from "@/lib/text";
 
 const PANEL = "relative w-full max-w-[360px] rounded-card";
 const RADII = [5, 10, 15];
@@ -136,6 +136,8 @@ function Watch({ request: r, onChange }: { request: RequestDetail; onChange: () 
         {["searching", "found", "arrived"].includes(r.status) && <CancelButton id={r.id} onDone={onChange} />}
       </section>
 
+      <DemoDonors donors={r.donors.filter((d) => d.demoLogin)} />
+
       {active.length > 0 && (
         <div className="relative flex w-full max-w-[360px] flex-col gap-3.5 lg:absolute lg:top-[18px] lg:right-[64px] lg:w-[300px]">
           {active.map((d) => (
@@ -144,6 +146,46 @@ function Watch({ request: r, onChange }: { request: RequestDetail; onChange: () 
         </div>
       )}
     </div>
+  );
+}
+
+const DEMO_STATUS: Record<string, string> = {
+  sent: "Asked, waiting for an answer",
+  accepted: "Coming",
+  arrived: "Here",
+  declined: "Said no",
+  no_show: "Didn't come",
+  stood_down: "Not needed",
+};
+
+// Demo dikhane ke liye: is request par jin demo accounts se poocha gaya. Doosre tab mein /join khol kar
+// isi naam par tap karein aur donor ki taraf se jawab dein.
+function DemoDonors({ donors }: { donors: AskedDonor[] }) {
+  if (!donors.length) return null;
+  return (
+    <section className={`${PANEL} flex flex-col gap-3 border-2 border-dashed border-line bg-white px-[22px] py-5`}>
+      <span className="flex flex-col gap-[3px]">
+        <b className="text-[16px] font-semibold">Demo donors on this request</b>
+        <span className="text-[14px] leading-[1.4] text-muted">Open the donor app in a new tab, tap the name, and answer as that donor.</span>
+      </span>
+      <ul className="flex flex-col">
+        {donors.map((d) => (
+          <li key={d.id} className="flex items-center gap-3 border-t border-line py-2.5">
+            <Initials name={d.name} size={36} />
+            <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+              <b className="text-[15px] font-semibold">{d.name}</b>
+              <span className="text-[13px] text-muted">
+                {showPhone(d.phone)} · {d.donated ? "Blood given" : (DEMO_STATUS[d.status] ?? d.status)}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <a href="/join" target="_blank" rel="noopener" className={buttonClasses("dark", "custom", "h-[46px] text-[15px]")}>
+        Open donor app
+        <ArrowUpRightIcon size={18} />
+      </a>
+    </section>
   );
 }
 

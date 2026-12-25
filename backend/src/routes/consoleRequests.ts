@@ -6,6 +6,7 @@ import { HttpError, parseBody } from "../lib/http.js";
 import { bloodGroup, mobile, personName, rowId, units, urgency } from "../lib/validation.js";
 import { getDb } from "../prisma/db.js";
 import { area } from "../services/donors.js";
+import { isDemoLogin } from "../services/demo.js";
 import { accept, cancel, drop, markArrived, markDonated } from "../services/engine.js";
 import { createRequest, hospitalsOf, journey, OPEN } from "../services/requests.js";
 
@@ -137,6 +138,8 @@ consoleRequestsRouter.get("/requests/:id", async (req, res) => {
       id: a.donorId,
       name: a.donor.name,
       phone: a.donor.phone,
+      // Join page ka demo account: demo mein isi number se login kar ke jawab dein.
+      demoLogin: isDemoLogin(a.donor.phone),
       area: a.donor.area,
       latitude: a.donor.latitude,
       longitude: a.donor.longitude,

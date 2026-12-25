@@ -23,6 +23,8 @@ export type AppHome = {
   alert: AppAlert | null;
   request: { status: RequestStatus; bloodGroup: string; hospital: string } | null;
   nearby: { id: string; bloodGroup: string; hospital: string; status: RequestStatus; asked: number; distanceKm: number | null }[];
+  // Donor ki taaza donation (pichle 3 din): app ek dafa shukriya aur record dikhati hai (DonationThanks).
+  thanks: { id: string; donatedAt: string; hospital: string; number: number; nextEligibleAt: string } | null;
 };
 
 export type IncomingDonor = {
