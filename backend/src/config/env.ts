@@ -11,7 +11,11 @@ function required(name: string): string {
 export const env = {
   PORT: Number(process.env.PORT) || 4000,
   // Aakhir ka "/" hata dete hain, warna invite link mein "//set-password" ban jata hai aur CORS match nahi karta.
-  FRONTEND_URL: (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/+$/, ""),
+  // Online variable na ho to bhi asli site: staff ke "set password" link isi se bante hain.
+  FRONTEND_URL: (
+    process.env.FRONTEND_URL ||
+    (process.env.NODE_ENV === "production" ? "https://mehfooz.sheikhabdullahahmed.com" : "http://localhost:3000")
+  ).replace(/\/+$/, ""),
   NODE_ENV: process.env.NODE_ENV || "development",
   // Donor app kis blood bank ka hai. Khaali ho to sab se purana active blood bank.
   // Baad mein ye domain se tay hoga (docs/PLAN.md).
