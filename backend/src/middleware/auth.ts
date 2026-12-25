@@ -52,7 +52,7 @@ export const requireAdmin: RequestHandler = async (req, res, next) => {
   next();
 };
 
-// Donor/family app: phone OTP wala session.
+// Donor/family app: phone wala session.
 export const requireAppUser: RequestHandler = async (req, res, next) => {
   const phone = await readSession(req, "app");
   if (!phone) throw signInAgain();

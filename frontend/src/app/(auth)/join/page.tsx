@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Join" };
 // Donor aur family ka login: phone par code. Naya number ho to donor bannay ka form.
 export default function JoinPage() {
   return (
-    <AuthLayout label="Donors and families" title="One message can save a life." text="Sign in with your mobile number. No password needed.">
+    <AuthLayout label="Donors and families" title="One message can save a life." text="Pick a demo account and sign in with one tap.">
       <JoinFlow />
     </AuthLayout>
   );

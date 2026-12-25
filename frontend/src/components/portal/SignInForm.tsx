@@ -88,7 +88,7 @@ export function SignInForm() {
         </IconCircle>
         <span className="flex flex-col gap-[3px]">
           <b className="text-[15px] font-semibold">Donor or family?</b>
-          <span className="text-[14px] leading-[1.4] text-muted">Sign in with your mobile number.</span>
+          <span className="text-[14px] leading-[1.4] text-muted">Sign in with a demo account.</span>
         </span>
       </Link>
     </form>

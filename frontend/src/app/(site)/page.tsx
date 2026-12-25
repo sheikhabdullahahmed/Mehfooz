@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CallLink } from "@/components/CallLink";
 import { buttonClasses } from "@/components/Button";
 import { Cell } from "@/components/Cell";
 import { Brand } from "@/components/Header";
@@ -41,7 +42,7 @@ export default function LandingPage() {
           {client.name}, {client.cities[0]}
         </span>
         <span>
-          In immediate danger? Call <a href="tel:1122">1122</a>.
+          In immediate danger? Call <CallLink phone="1122" name="emergency services">1122</CallLink>.
         </span>
       </footer>
     </main>
@@ -126,7 +127,7 @@ function HowItWorks() {
         <Step
           className="bg-white"
           title="Sign in with your phone, then tap"
-          text="A 6-digit code by SMS, no password. Pick the group, units and hospital. It takes under a minute."
+          text="No password. Pick the group, units and hospital. It takes under a minute."
           textClassName="text-muted"
         >
           <div className="flex flex-col gap-2.5">

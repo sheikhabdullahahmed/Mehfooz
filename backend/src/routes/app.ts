@@ -3,18 +3,14 @@ import { z } from "zod";
 import { AREAS } from "../data/karachi.js";
 import { HttpError, parseBody } from "../lib/http.js";
 import { startSession } from "../lib/sessions.js";
-import { bloodGroup, mobile, otpCode, personName } from "../lib/validation.js";
+import { bloodGroup, mobile, personName } from "../lib/validation.js";
 import { requireAppUser } from "../middleware/auth.js";
-import { FailureLimit } from "../middleware/security.js";
 import { getDb } from "../prisma/db.js";
 import { appBank, area, donorProfile, findDonor } from "../services/donors.js";
-import { checkOtp, sendOtp } from "../services/otp.js";
+import { DEMO_LOGINS, refreshDemoDonor } from "../services/demo.js";
 
-// Donor aur family ki app. Login phone OTP se. Har query session ke phone aur app ke blood bank se bandhi hai.
+// Donor aur family ki app. Login sirf demo accounts se (SMS nahi). Har query session ke phone aur app ke blood bank se bandhi hai.
 export const appRouter = Router();
-
-const perAddressCodes = new FailureLimit(20);
-const perAddressTries = new FailureLimit(30);
 
 const areaId = z.enum(AREAS.map((a) => a.id) as [string, ...string[]], "Pick your area");
 const radius = z.union([z.literal(5), z.literal(10), z.literal(15)], "Pick 5, 10 or 15 km");
@@ -24,27 +20,13 @@ appRouter.get("/areas", (_req, res) => {
   res.json(AREAS.map(({ id, name }) => ({ id, name })));
 });
 
-appRouter.post("/otp", async (req, res) => {
+// Demo account se login: join page ke buttons. Sirf DEMO_LOGINS ke farzi 0399 numbers, koi asli number nahi.
+const demoPhones = [...DEMO_LOGINS.donors.map((d) => d.phone), DEMO_LOGINS.family];
+appRouter.post("/demo-login", async (req, res) => {
   const { phone } = parseBody(z.object({ phone: mobile }), req.body);
-  const address = req.ip ?? "unknown";
-  perAddressCodes.check(address);
-  perAddressCodes.fail(address);
+  if (!demoPhones.includes(phone)) throw new HttpError(400, "Pick one of the demo accounts.");
   const bank = await appBank();
-  await sendOtp(phone, bank.senderName);
-  res.json({ ok: true });
-});
-
-appRouter.post("/verify", async (req, res) => {
-  const { phone, code } = parseBody(z.object({ phone: mobile, code: otpCode }), req.body);
-  const address = req.ip ?? "unknown";
-  perAddressTries.check(address);
-  try {
-    await checkOtp(phone, code);
-  } catch (error) {
-    perAddressTries.fail(address);
-    throw error;
-  }
-  const bank = await appBank();
+  await refreshDemoDonor(phone);
   await startSession(res, "app", phone);
   res.json({ donor: (await findDonor(bank.id, phone)) !== null });
 });

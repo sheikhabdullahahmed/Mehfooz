@@ -4,12 +4,12 @@ import { getDb } from "../prisma/db.js";
 import { hashToken, newToken } from "./tokens.js";
 
 // Har portal ki alag cookie, taa ke ek browser mein sab khul sakein.
-// app = donor/family app (phone OTP). Us ke session mein id ki jagah tasdeeq shuda phone number hota hai.
+// app = donor/family app (demo account login). Us ke session mein id ki jagah tasdeeq shuda phone number hota hai.
 export type Portal = "staff" | "admin" | "app";
 const COOKIES: Record<Portal, string> = { staff: "staff_session", admin: "admin_session", app: "app_session" };
 
 // Blood bank ke computer aksar shared hote hain, is liye wahan login 12 ghante baad khatam.
-// Donor ka phone us ka apna hai: 30 din, warna har alert par dobara OTP.
+// Donor ka phone us ka apna hai: 30 din, taa ke baar baar login na karna pade.
 const HOUR = 60 * 60 * 1000;
 const SESSION_MS: Record<Portal, number> = { staff: 12 * HOUR, admin: 12 * HOUR, app: 30 * 24 * HOUR };
 

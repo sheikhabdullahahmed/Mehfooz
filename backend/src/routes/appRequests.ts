@@ -6,6 +6,7 @@ import { readSession } from "../lib/sessions.js";
 import { bloodGroup, personName, rowId, units, urgency } from "../lib/validation.js";
 import { requireAppUser } from "../middleware/auth.js";
 import { getDb } from "../prisma/db.js";
+import { DEMO_LOGINS } from "../services/demo.js";
 import { appBank, findDonor } from "../services/donors.js";
 import { accept, cancel, drop } from "../services/engine.js";
 import { createRequest, donorAlert, familyRequest, hospitalsOf, OPEN } from "../services/requests.js";
@@ -22,6 +23,11 @@ appRequestsRouter.get("/info", async (_req, res) => {
     hospitals: await hospitalsOf(bank.id),
     donorsPerRound: Object.fromEntries(rules.map((r) => [r.urgency, r.donorsPerRound])),
   });
+});
+
+// Join page ke demo accounts (farzi 0399 numbers): app mein login sirf inhi se hota hai.
+appRequestsRouter.get("/demo", (_req, res) => {
+  res.json({ logins: DEMO_LOGINS });
 });
 
 // Header aur Home. Login na ho to bhi chalta hai, bas khaali.

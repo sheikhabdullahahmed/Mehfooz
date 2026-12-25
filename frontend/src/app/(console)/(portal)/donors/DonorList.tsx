@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import useSWRInfinite from "swr/infinite";
+import { CallLink } from "@/components/CallLink";
 import { Button, buttonClasses } from "@/components/Button";
 import { Cell } from "@/components/Cell";
 import { ConsoleTitle } from "@/components/ConsoleShell";
@@ -14,7 +15,7 @@ import { useStaff } from "@/components/portal/StaffProvider";
 import { api, errorText, useApi, type ApiError } from "@/lib/api";
 import { showGroup } from "@/lib/blood";
 import { LIVE, type AskedDonor, type ListedDonor, type Outcome, type OverviewData, type RequestDetail } from "@/lib/console";
-import { firstName, plural, shortDate, telHref } from "@/lib/text";
+import { firstName, plural, shortDate } from "@/lib/text";
 import { AddDonor } from "./AddDonor";
 
 // Backend 40-40 donors bhejta hai, agle panne ka cursor `next` mein.
@@ -243,10 +244,10 @@ function DonorCard({ row: { donor: d, call }, request, busy, error, onMark }: Do
       )}
 
       <div className="relative flex flex-col gap-2.5">
-        <a href={telHref(d.phone)} className={buttonClasses("primary", "custom", "h-[60px] text-[17px]")}>
+        <CallLink phone={d.phone} name={firstName(d.name)} className={buttonClasses("primary", "custom", "h-[60px] text-[17px]")}>
           <PhoneIcon size={20} />
           Call {firstName(d.name)}
-        </a>
+        </CallLink>
         {toCall && (
           <div role="group" aria-label="Call result" className="grid grid-cols-3 gap-2">
             {RESULTS.map((o) => (

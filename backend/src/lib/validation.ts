@@ -38,7 +38,6 @@ export const mobile = z
   .transform((p) => p.replace(/^(?:\+92|0092|92|0)(?=3\d{9}$)/, "+92"))
   .pipe(z.string().regex(/^\+923\d{9}$/, "Enter a mobile number like 0300 1234567"));
 
-export const otpCode = z.string("Enter the code").trim().regex(/^\d{6}$/, "Enter the 6-digit code");
 
 export const bloodGroup = z.enum(["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"], "Pick your blood group");
 

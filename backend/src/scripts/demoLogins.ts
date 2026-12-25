@@ -1,10 +1,12 @@
-// Demo logins: ek super admin aur app wale blood bank ka ek admin, taa ke koi bhi site check kar sake.
+// Demo logins: ek super admin, app wale blood bank ka ek admin aur 3 donors (src/data/demoDonors.ts), taa ke koi bhi site check kar sake.
 // Dobara chalane par sirf password wapas demo wala ho jata hai.
 // Chalana: npm run demo:logins -w backend
 // Ye emails aur password login page par sab ko dikhte hain (frontend/src/config/demo.ts): asli data na rakhein.
+import { AREAS } from "../data/karachi.js";
+import { DEMO_DONORS } from "../data/demoDonors.js";
 import { createAuthUser, setAuthPassword } from "../lib/authUsers.js";
 import { closeDb, getDb } from "../prisma/db.js";
-import { appBank } from "../services/donors.js";
+import { appBank, area } from "../services/donors.js";
 
 const PASSWORD = "Demo@12345";
 const SUPER_ADMIN = { email: "superadmin@demo.com", name: "Demo Super Admin" };
@@ -33,6 +35,15 @@ try {
   }
   console.log(`Blood bank admin (${bank.name}): ${BANK_ADMIN.email}`);
   console.log("Password dono ka wahi demo wala.");
+
+  // Demo donors: phone se login, code screen par (demo mode). Pehle se hon to naam aur group wapas demo wale.
+  for (const demo of DEMO_DONORS) {
+    const fields = { name: demo.name, bloodGroup: demo.bloodGroup, alertsEnabled: true, ...area(demo.areaId as (typeof AREAS)[number]["id"]) };
+    const donor = await db.Donor.first({ bloodBankId: bank.id, phone: demo.phone });
+    if (donor) await db.Donor.where({ id: donor.id }).updateFirst(fields);
+    else await db.Donor.create({ bloodBankId: bank.id, phone: demo.phone, ...fields });
+    console.log(`Donor: ${demo.phone} (${demo.bloodGroup})`);
+  }
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;

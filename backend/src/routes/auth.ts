@@ -4,7 +4,7 @@ import { checkPassword } from "../lib/authUsers.js";
 import { HttpError, parseBody } from "../lib/http.js";
 import { endSession, startSession } from "../lib/sessions.js";
 import { email, newPassword } from "../lib/validation.js";
-import { FailureLimit } from "../middleware/security.js";
+import { clientAddress, FailureLimit } from "../middleware/security.js";
 import { getDb } from "../prisma/db.js";
 import { describeSetupLink, useSetupLink } from "../services/staff.js";
 
@@ -16,18 +16,22 @@ const token = z.string().min(1).max(100);
 
 const perPerson = new FailureLimit(8);
 const perAddress = new FailureLimit(50);
+// Address badal badal kar ek hi email par password andaza karna.
+const perEmail = new FailureLimit(30);
 
 authRouter.post("/login", async (req, res) => {
   const body = parseBody(login, req.body);
-  const address = req.ip ?? "unknown";
+  const address = clientAddress(req);
   const person = `${address} ${body.email}`;
   perPerson.check(person);
   perAddress.check(address);
+  perEmail.check(body.email);
 
   // Email ghalat ho ya password: jawab ek hi, taa ke kuch andaza na ho.
   const wrong = () => {
     perPerson.fail(person);
     perAddress.fail(address);
+    perEmail.fail(body.email);
     return new HttpError(401, "That email or password is not right.");
   };
 

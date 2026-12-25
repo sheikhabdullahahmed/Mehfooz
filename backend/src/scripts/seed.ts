@@ -4,6 +4,7 @@ import { env } from "../config/env.js";
 import { AREAS, HOSPITALS } from "../data/karachi.js";
 import { etaFor, kmBetween } from "../lib/distance.js";
 import { closeDb, getDb } from "../prisma/db.js";
+import { DEMO_DONORS } from "../data/demoDonors.js";
 import { DEMO_PHONE } from "../services/demo.js";
 import { appBank } from "../services/donors.js";
 import type { NewRequest } from "../services/requests.js";
@@ -34,7 +35,9 @@ async function main() {
     // Pehle purana farzi data. Asli donors aur requests ko haath nahi lagta.
     const oldRequests = await db.BloodRequest.where((r) => r.requesterPhone.like(`${DEMO_PHONE}%`)).where({ bloodBankId }).all();
     if (oldRequests.length) await db.BloodRequest.where((r) => r.id.in(oldRequests.map((x) => x.id))).deleteAll();
-    const oldDonors = mine(await db.Donor.where({ bloodBankId }).all());
+    // Join page ke demo donors (npm run demo:logins) sirf --remove par jate hain.
+    const removing = process.argv.includes("--remove");
+    const oldDonors = mine(await db.Donor.where({ bloodBankId }).all()).filter((d) => removing || !DEMO_DONORS.some((x) => x.phone === d.phone));
     // Kisi asli request par farzi donor aa raha ho to wo donor mitne se pehle search dobara shuru.
     const coming = oldDonors.length ? await db.DonorAlert.where((a) => a.donorId.in(oldDonors.map((d) => d.id))).where((a) => a.status.in(["accepted", "arrived"])).all() : [];
     if (coming.length) {
@@ -43,7 +46,7 @@ async function main() {
         .updateAll({ status: "searching", foundAt: null, nextRoundAt: new Date() });
     }
     if (oldDonors.length) await db.Donor.where((d) => d.id.in(oldDonors.map((x) => x.id))).deleteAll();
-    if (process.argv.includes("--remove")) {
+    if (removing) {
       console.log(`${bank.name}: ${oldDonors.length} farzi donors aur ${oldRequests.length} farzi requests hata di gayin.`);
       return;
     }

@@ -5,15 +5,14 @@ import { useEffect, useState } from "react";
 import { BloodGroupPicker } from "@/components/BloodGroupPicker";
 import { Button } from "@/components/Button";
 import { IconCircle } from "@/components/Card";
-import { ArrowUpRightIcon, DropIcon, KeyIcon, PhoneIcon, UserIcon } from "@/components/icons";
+import { ArrowUpRightIcon, DropIcon, KeyIcon, UserIcon } from "@/components/icons";
 import { FormError } from "@/components/portal/Field";
 import { IconField } from "@/components/portal/IconField";
 import { useSubmit } from "@/components/portal/useSubmit";
 import { api, errorText, openFresh, useApi } from "@/lib/api";
-import { sendGroup, type BloodGroup } from "@/lib/blood";
-import { APP_ME, type AppSession, type Area } from "@/lib/donor";
-
-type Step = "phone" | "code" | "details";
+import { sendGroup, showGroup, type BloodGroup } from "@/lib/blood";
+import { APP_ME, localPhone, type AppSession, type Area } from "@/lib/donor";
+import { Spinner } from "@/components/Spinner";
 
 // Login ke baad wapas wahin jahan se aaye the (/join?next=...). Sirf apne pages, bahar ka pata nahi.
 const NEXT_PAGES = ["/request", "/alerts"];
@@ -24,9 +23,9 @@ function nextPage(): string | null {
 
 const BIG_BUTTON = "h-[60px] text-[17px] md:h-16 md:text-[19px]";
 
+type Demo = { logins: { donors: { name: string; bloodGroup: BloodGroup; phone: string }[]; family: string } };
+
 export function JoinFlow() {
-  const [step, setStep] = useState<Step>("phone");
-  const [phone, setPhone] = useState("");
   // Pehle se login ho to: donor profile par, warna seedha donor form.
   const me = useApi<AppSession>(APP_ME);
   const signedIn = me.data !== undefined;
@@ -35,19 +34,15 @@ export function JoinFlow() {
     // Family ko donor banne ka form nahi dikhana: us ki request adhoori hai.
     if (isDonor || (signedIn && nextPage() === "/request")) openFresh(nextPage() ?? "/profile");
   }, [signedIn, isDonor]);
-  if (me.data && step === "phone") return me.data.donor || nextPage() === "/request" ? null : <DetailsStep />;
+  if (me.data) return me.data.donor || nextPage() === "/request" ? null : <DetailsStep />;
 
-  if (step === "phone") return <PhoneStep onSent={(p) => { setPhone(p); setStep("code"); }} />;
-  if (step === "code") {
-    return (
-      <CodeStep
-        phone={phone}
-        onBack={() => setStep("phone")}
-        onVerified={(isDonor) => (isDonor || nextPage() === "/request" ? openFresh(nextPage() ?? "/profile") : setStep("details"))}
-      />
-    );
-  }
-  return <DetailsStep />;
+  return (
+    <div className="flex flex-col gap-7">
+      <Heading icon={<UserIcon size={26} className="md:size-[30px]" />} title="Pick an account" text="Tap one to sign in. No SMS, no code." />
+      <DemoLogins />
+      <StaffTile />
+    </div>
+  );
 }
 
 function Heading({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
@@ -62,80 +57,52 @@ function Heading({ icon, title, text }: { icon: React.ReactNode; title: string; 
   );
 }
 
-function PhoneStep({ onSent }: { onSent: (phone: string) => void }) {
-  const { onSubmit, busy, error } = useSubmit(async ({ phone }) => {
-    await api("/app/otp", { method: "POST", body: { phone } });
-    onSent(phone);
-  });
-  return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-7">
-      <Heading icon={<PhoneIcon size={26} className="md:size-[30px]" />} title="Your number" text="We'll send you a 6-digit code by SMS." />
-      <div className="flex flex-col gap-4">
-        <IconField label="Mobile number" name="phone" type="tel" inputMode="tel" icon={<PhoneIcon size={20} />} placeholder="0300 1234567" autoComplete="tel" required />
-        <FormError>{error}</FormError>
-      </div>
-      <Button type="submit" size="custom" className={BIG_BUTTON} loading={busy} loadingText="Sending code">
-        Send code
-        <ArrowUpRightIcon size={20} />
-      </Button>
-      <StaffTile />
-    </form>
-  );
-}
+// Demo accounts (farzi 0399 numbers): tap karte hi login. App mein login sirf inhi se hota hai.
+function DemoLogins() {
+  const { data, error: loadError } = useApi<Demo>("/app/demo");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  if (!data) return loadError ? <FormError>{loadError.message}</FormError> : <Spinner />;
+  const { donors, family } = data.logins;
 
-function CodeStep({ phone, onBack, onVerified }: { phone: string; onBack: () => void; onVerified: (isDonor: boolean) => void }) {
-  const [resent, setResent] = useState<string | null>(null);
-  const [resending, setResending] = useState(false);
-  const { onSubmit, busy, error } = useSubmit(async ({ code }) => {
-    const { donor } = await api<{ donor: boolean }>("/app/verify", { method: "POST", body: { phone, code } });
-    onVerified(donor);
-  });
-
-  async function resend() {
-    setResending(true);
+  async function signIn(phone: string, isFamily: boolean) {
+    setBusy(phone);
+    setError(null);
     try {
-      await api("/app/otp", { method: "POST", body: { phone } });
-      setResent("We sent a new code.");
+      const { donor } = await api<{ donor: boolean }>("/app/demo-login", { method: "POST", body: { phone } });
+      openFresh(isFamily ? "/request" : donor ? (nextPage() ?? "/profile") : "/join");
     } catch (e) {
-      setResent(errorText(e));
-    } finally {
-      setResending(false);
+      setError(errorText(e));
+      setBusy(null);
     }
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-7">
-      <Heading icon={<KeyIcon size={26} className="md:size-[30px]" />} title="Enter the code" text={`We sent it to ${phone}. It works for 5 minutes.`} />
-      <div className="flex flex-col gap-4">
-        <IconField
-          label="Code"
-          name="code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          pattern="[0-9]{6}"
-          maxLength={6}
-          icon={<KeyIcon size={20} />}
-          placeholder="123456"
-          className="[&_input]:tracking-[0.3em]"
-          required
-          autoFocus
-        />
-        <FormError>{error}</FormError>
-        {resent && <p role="status" className="text-[15px] text-muted">{resent}</p>}
-      </div>
-      <Button type="submit" size="custom" className={BIG_BUTTON} loading={busy} loadingText="Checking">
-        Continue
-        <ArrowUpRightIcon size={20} />
-      </Button>
-      <div className="flex flex-wrap justify-between gap-3">
-        <Button type="button" variant="chip" onClick={onBack} disabled={busy || resending}>
-          Change number
-        </Button>
-        <Button type="button" variant="chip" onClick={resend} loading={resending} loadingText="Sending" disabled={busy}>
-          Send again
+    <div className="flex flex-col gap-3 rounded-[22px] border border-dashed border-line p-[18px]">
+      <b className="text-[15px] font-semibold">Demo accounts</b>
+      <div className="flex flex-col gap-2">
+        {donors.map((d) => (
+          <button
+            key={d.phone}
+            type="button"
+            onClick={() => signIn(d.phone, false)}
+            disabled={busy !== null}
+            className="flex items-center gap-3 rounded-[16px] bg-tile px-4 py-3 text-left transition-colors hover:bg-chip disabled:opacity-60"
+          >
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[14px] font-semibold">{showGroup(d.bloodGroup)}</span>
+            <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+              <span className="text-[15px] font-semibold">{d.name}</span>
+              <span className="text-[13px] text-muted">Donor · {localPhone(d.phone)}</span>
+            </span>
+            {busy === d.phone ? <Spinner /> : <ArrowUpRightIcon size={18} />}
+          </button>
+        ))}
+        <Button type="button" variant="chip" size="custom" className="h-12 text-[15px]" loading={busy === family} loadingText="Signing in" disabled={busy !== null} onClick={() => signIn(family, true)}>
+          Sign in as a family (to ask for blood)
         </Button>
       </div>
-    </form>
+      <FormError>{error}</FormError>
+    </div>
   );
 }
 

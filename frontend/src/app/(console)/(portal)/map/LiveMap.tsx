@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { CallLink } from "@/components/CallLink";
 import { Button, ButtonLink, buttonClasses } from "@/components/Button";
 import { Cell } from "@/components/Cell";
 import { PhoneIcon } from "@/components/icons";
@@ -13,7 +14,7 @@ import { api, errorText, useApi } from "@/lib/api";
 import { showGroup } from "@/lib/blood";
 import { LIVE, type AskedDonor, type Outcome, type OverviewData, type RequestDetail } from "@/lib/console";
 import { offset, type LngLat } from "@/lib/geo";
-import { clockTime, firstName, plural, telHref } from "@/lib/text";
+import { clockTime, firstName, plural } from "@/lib/text";
 
 const PANEL = "relative w-full max-w-[360px] rounded-card";
 const RADII = [5, 10, 15];
@@ -120,9 +121,9 @@ function Watch({ request: r, onChange }: { request: RequestDetail; onChange: () 
               {r.hospital.name}, {plural(r.units, "unit")}, {r.urgency}
             </span>
           </span>
-          <a href={telHref(r.requester.phone)} aria-label={`Call ${r.requester.name}`} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-chip">
+          <CallLink phone={r.requester.phone} name={r.requester.name} label={`Call ${r.requester.name}`} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-chip">
             <PhoneIcon size={18} />
-          </a>
+          </CallLink>
         </div>
         <ol className="max-h-[260px] overflow-y-auto">
           {r.log.map((entry, i) => (
@@ -191,10 +192,10 @@ function ComingDonor({ requestId, donor: d, onDone }: { requestId: string; donor
           )}
         </div>
       )}
-      <a href={telHref(d.phone)} className={buttonClasses("dark", "custom", "h-[46px] text-[15px]")}>
+      <CallLink phone={d.phone} name={firstName(d.name)} className={buttonClasses("dark", "custom", "h-[46px] text-[15px]")}>
         <PhoneIcon size={18} />
         Call {firstName(d.name)}
-      </a>
+      </CallLink>
       {error && <p role="alert" className="text-[14px] text-[#A3180D]">{error}</p>}
     </section>
   );

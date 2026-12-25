@@ -1,4 +1,4 @@
-import type { RequestHandler } from "express";
+import type { Request, RequestHandler } from "express";
 import { HttpError } from "../lib/http.js";
 
 // CSRF se bachao: doosri website bina hamari CORS ijazat ke JSON request nahi bhej sakti.
@@ -7,6 +7,12 @@ export const jsonOnly: RequestHandler = (req, _res, next) => {
   if (changes && !req.is("application/json")) throw new HttpError(415, "Send JSON.");
   next();
 };
+
+// User ka address, sirf limits ke liye. Online request Vercel se ho kar aati hai, asli address wo is header mein likhta hai.
+// Backend ko seedha bulane wala ye header khud ghar sakta hai: is liye koi had sirf address par na chhorein.
+export function clientAddress(req: Request): string {
+  return req.get("x-vercel-forwarded-for")?.split(",")[0].trim() || req.ip || "unknown";
+}
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_KEYS = 10_000;

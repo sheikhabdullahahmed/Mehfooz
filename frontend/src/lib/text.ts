@@ -6,6 +6,11 @@ export function telHref(phone: string): string {
   return `tel:${phone.replace(/\s/g, "")}`;
 }
 
+// +923001234567 -> 0300 1234567, jaise log likhte hain. Baqi numbers waise hi.
+export function showPhone(phone: string): string {
+  return phone.replace(/^\+92(3\d{2})(\d{7})$/, "0$1 $2");
+}
+
 export function plural(count: number, word: string): string {
   return `${count} ${count === 1 ? word : `${word}s`}`;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { CallLink } from "@/components/CallLink";
 import { BackLink } from "@/components/BackLink";
 import { ButtonLink, buttonClasses } from "@/components/Button";
 import { CancelRequest } from "@/components/CancelRequest";
@@ -12,7 +13,7 @@ import { RealMap, type MapPadding } from "@/components/RealMap";
 import { useFamilyRequest, type FamilyRequest } from "@/lib/app";
 import { showGroup } from "@/lib/blood";
 import type { LngLat } from "@/lib/geo";
-import { clock, telHref } from "@/lib/text";
+import { clock } from "@/lib/text";
 
 // Card phone par map ke neeche hai aur bari screen par baein taraf.
 function mapPadding(width: number): MapPadding {
@@ -109,10 +110,10 @@ function Track({ request, phone }: { request: FamilyRequest; phone: string | nul
           The blood is tested before it is used.
         </p>
         {phone && (
-          <a href={telHref(phone)} className={buttonClasses("dark", "custom", "h-[60px] text-[17px] md:h-[68px] md:text-[19px]")}>
+          <CallLink phone={phone} name="the blood bank" className={buttonClasses("dark", "custom", "h-[60px] text-[17px] md:h-[68px] md:text-[19px]")}>
             <PhoneIcon size={22} className="size-5 md:size-[22px]" />
             Call the blood bank
-          </a>
+          </CallLink>
         )}
         {!arrived && !done && <CancelRequest variant="chip" />}
       </section>

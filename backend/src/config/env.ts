@@ -17,6 +17,9 @@ export const env = {
   // Baad mein ye domain se tay hoga (docs/PLAN.md).
   DEFAULT_BANK_SLUG: process.env.DEFAULT_BANK_SLUG || "",
 
+  // Demo: farzi donors khud alerts ka jawab dete hain. Online sirf DEMO_MODE=true par.
+  DEMO_MODE: process.env.NODE_ENV !== "production" || process.env.DEMO_MODE === "true",
+
   // Lazy getters: server in ke baghair bhi start ho jata hai, error tab aata hai jab inhein use kiya jaye.
   get DATABASE_URL() {
     return required("DATABASE_URL");

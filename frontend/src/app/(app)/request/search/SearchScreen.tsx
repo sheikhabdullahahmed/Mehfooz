@@ -1,5 +1,6 @@
 "use client";
 
+import { CallLink } from "@/components/CallLink";
 import { BackLink } from "@/components/BackLink";
 import { ButtonLink } from "@/components/Button";
 import { CancelRequest } from "@/components/CancelRequest";
@@ -9,7 +10,7 @@ import { PageShell } from "@/components/PageShell";
 import { Segments } from "@/components/Segments";
 import { useFamilyRequest, type FamilyRequest } from "@/lib/app";
 import { showGroup } from "@/lib/blood";
-import { plural, telHref } from "@/lib/text";
+import { plural } from "@/lib/text";
 import { Radar } from "./Radar";
 
 // Donor abhi mila nahi: kya likhna hai, request ki asli halat se.
@@ -98,13 +99,14 @@ export function SearchScreen() {
         {r.status === "searching" && (
           <>
             {data.bank.phone && (
-              <a
-                href={telHref(data.bank.phone)}
+              <CallLink
+                phone={data.bank.phone}
+                name="the blood bank"
                 className="flex h-16 items-center justify-center gap-2.5 rounded-full bg-panel text-[17px] font-semibold text-white md:h-[68px] md:gap-3 md:self-start md:px-8 md:text-[18px]"
               >
                 <PhoneIcon size={22} className="size-5 md:size-[22px]" />
                 Call the blood bank
-              </a>
+              </CallLink>
             )}
             <CancelRequest variant="light" />
           </>

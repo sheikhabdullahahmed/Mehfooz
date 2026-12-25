@@ -202,7 +202,7 @@ Har phase ke aakhir mein: build + lint pass, design ke screenshots se comparison
 - [x] Super admin portal, staff login, invite links, Team, Settings
 - [x] Seed data (Karachi ke hospitals, farzi donors)
 - [ ] Domain se client pehchanna (landing aur donor app ki branding)
-- [x] Phone OTP, `/join`, `/login` (OTP abhi development mein backend terminal mein chhapta hai; SMS provider Phase 6 mein)
+- [x] `/join` sirf demo accounts se (SMS/OTP hata diya gaya, asli login baad mein), `/login`
 - **Mukammal jab:** naya donor register ho kar apna profile dekhe aur badle.
 
 ### Phase 4: Engine aur asli data
