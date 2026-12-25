@@ -10,6 +10,7 @@
     "test": "tsx --test test/*.test.ts",
     "seed": "tsx --env-file-if-exists=.env src/scripts/seed.ts",
     "admin:create": "tsx --env-file-if-exists=.env src/scripts/createAdmin.ts",
+    "demo:logins": "tsx --env-file-if-exists=.env src/scripts/demoLogins.ts",
     "db:emit": "prisma contract emit",
     "db:init": "prisma db init",
     "db:update": "prisma db update",

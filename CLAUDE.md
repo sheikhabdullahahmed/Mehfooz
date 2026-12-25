@@ -57,8 +57,9 @@ npm workspaces monorepo:
 - User-facing errors: throw `HttpError`; anything else becomes a 500. Non-GET requests must be JSON (CSRF).
 - New staff get a one-time `/set-password#token` link to copy; no email is sent.
 - First super admin, or their password reset: `npm run admin:create -w backend`.
+- Demo logins shown on `/login` (`frontend/src/config/demo.ts`): `npm run demo:logins -w backend` creates them or resets their password. Anyone can use them, so they hold no real data.
 - `npm test -w backend`: permission tests on a local PGlite and a fake Supabase Auth. Add a case for every new console route.
-- Frontend: `src/proxy.ts` only redirects when the cookie is missing; the backend enforces. `/api/*` is rewritten in `next.config.ts` to :4000 locally and to the Railway backend on Vercel (`BACKEND_URL` there). Data via `useApi` / `api` in `src/lib/api.ts`. Portal components in `src/components/portal/`.
+- Frontend: `src/proxy.ts` only redirects when the cookie is missing; the backend enforces. `/api/*` is rewritten in `next.config.ts` to :4000 in `next dev` and to the live Railway backend in any `next build`, also a local one (`BACKEND_URL` there): don't run test journeys against a local `next start`, they would write to the live database. Data via `useApi` / `api` in `src/lib/api.ts`. Portal components in `src/components/portal/`.
 
 ## Requests engine (backend)
 - `src/services/engine.ts`: rounds (closest eligible donors, 5 → 10 → 15 km, sizes and waits from `alert_rules`), accept / drop / arrived / donated / cancel under a row lock, 3 second tick started in `index.ts`. Every status change goes through it.

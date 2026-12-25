@@ -1,10 +1,8 @@
 import type { NextConfig } from "next";
 
-// Backend ka address. VERCEL khud Vercel set karta hai, hamari koi env file nahi.
+// Backend ka address: local aur online dono mein Railway wala (deployed) backend.
 // Railway ka domain badle to sirf yahan badlein.
-const BACKEND_URL = process.env.VERCEL
-  ? "https://backend-production-4161c83a.up.railway.app"
-  : "http://localhost:4000";
+const BACKEND_URL = "https://backend-production-4161c83a.up.railway.app";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
